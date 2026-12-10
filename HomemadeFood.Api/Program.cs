@@ -123,6 +123,9 @@ var jwtSigningKey =
 
 builder.Services.AddControllers();
 
+builder.Services.AddScoped<ICourierRepository, CourierRepository>();
+builder.Services.AddScoped<ICourierService, CourierService>();
+
 builder.Services.Configure<ApiBehaviorOptions>(
     options =>
     {

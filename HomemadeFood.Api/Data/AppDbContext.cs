@@ -14,6 +14,17 @@ namespace HomemadeFood.Api.Data
 
         public DbSet<User> Users { get; set; }
 
+        public DbSet<DeliveryProvider> DeliveryProviders { get; set; }
+        public DbSet<ServiceArea> ServiceAreas { get; set; }
+        public DbSet<DeliveryProviderServiceArea> DeliveryProviderServiceAreas { get; set; }
+        public DbSet<CourierProfile> CourierProfiles { get; set; }
+        public DbSet<CourierServiceArea> CourierServiceAreas { get; set; }
+        public DbSet<CourierAvailability> CourierAvailabilities { get; set; }
+        public DbSet<DeliveryQuote> DeliveryQuotes { get; set; }
+        public DbSet<Delivery> Deliveries { get; set; }
+        public DbSet<DeliveryAssignment> DeliveryAssignments { get; set; }
+        public DbSet<DeliveryEvent> DeliveryEvents { get; set; }
+
         public DbSet<VerificationChallenge>
             VerificationChallenges
         { get; set; }
@@ -71,6 +82,7 @@ namespace HomemadeFood.Api.Data
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
         {
+            DeliveryModelConfiguration.Configure(modelBuilder);
             base.OnModelCreating(modelBuilder);
 
             // -------------------------------------------------
