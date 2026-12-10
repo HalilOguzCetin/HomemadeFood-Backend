@@ -189,6 +189,404 @@ namespace HomemadeFood.Api.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierAvailability", b =>
+                {
+                    b.Property<int>("CourierProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("CourierProfileId");
+
+                    b.ToTable("CourierAvailabilities");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ApprovalStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DeliveryProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasThermalBag")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VehiclePlate")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryProviderId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("CourierProfiles");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierServiceArea", b =>
+                {
+                    b.Property<int>("CourierProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceAreaId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("CourierProfileId", "ServiceAreaId");
+
+                    b.HasIndex("ServiceAreaId");
+
+                    b.ToTable("CourierServiceAreas");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.Delivery", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DeliveryProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("DeliveryQuoteId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DropoffAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("DropoffCodeExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DropoffCodeFailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DropoffCodeHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<double>("DropoffLatitude")
+                        .HasColumnType("double");
+
+                    b.Property<double>("DropoffLongitude")
+                        .HasColumnType("double");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PickedUpAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PickupAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("PickupCodeExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PickupCodeFailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PickupCodeHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<double>("PickupLatitude")
+                        .HasColumnType("double");
+
+                    b.Property<double>("PickupLongitude")
+                        .HasColumnType("double");
+
+                    b.Property<int>("ServiceAreaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryProviderId");
+
+                    b.HasIndex("DeliveryQuoteId")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("ServiceAreaId", "Status", "CreatedAt");
+
+                    b.ToTable("Deliveries", t =>
+                        {
+                            t.HasCheckConstraint("CK_Deliveries_FeeAndAttempts", "`DeliveryFee` >= 0 AND `PickupCodeFailedAttempts` >= 0 AND `DropoffCodeFailedAttempts` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryAssignment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ActiveCourierProfileId")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("int")
+                        .HasComputedColumnSql("CASE WHEN `Status` IN (0, 1) THEN `CourierProfileId` ELSE NULL END", true);
+
+                    b.Property<long?>("ActiveDeliveryId")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bigint")
+                        .HasComputedColumnSql("CASE WHEN `Status` IN (0, 1) THEN `DeliveryId` ELSE NULL END", true);
+
+                    b.Property<int>("AssignedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourierProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("DeliveryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("OfferedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActiveCourierProfileId")
+                        .IsUnique();
+
+                    b.HasIndex("ActiveDeliveryId")
+                        .IsUnique();
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("CourierProfileId");
+
+                    b.HasIndex("DeliveryId", "OfferedAt");
+
+                    b.ToTable("DeliveryAssignments");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ActorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("DeliveryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<int?>("FromStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int?>("ToStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("DeliveryId", "CreatedAt", "Id");
+
+                    b.ToTable("DeliveryEvents");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryProvider", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliveryProviders");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryProviderServiceArea", b =>
+                {
+                    b.Property<int>("DeliveryProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceAreaId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("DeliveryProviderId", "ServiceAreaId");
+
+                    b.HasIndex("ServiceAreaId");
+
+                    b.ToTable("DeliveryProviderServiceAreas");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryQuote", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DeliveryProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("DropoffLatitude")
+                        .HasColumnType("double");
+
+                    b.Property<double>("DropoffLongitude")
+                        .HasColumnType("double");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<double>("PickupLatitude")
+                        .HasColumnType("double");
+
+                    b.Property<double>("PickupLongitude")
+                        .HasColumnType("double");
+
+                    b.Property<int>("ProducerProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceAreaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TariffVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryProviderId");
+
+                    b.HasIndex("ProducerProfileId");
+
+                    b.HasIndex("ServiceAreaId");
+
+                    b.HasIndex("CustomerId", "ExpiresAt");
+
+                    b.ToTable("DeliveryQuotes", t =>
+                        {
+                            t.HasCheckConstraint("CK_DeliveryQuotes_Fee", "`DeliveryFee` >= 0");
+                        });
+                });
+
             modelBuilder.Entity("HomemadeFood.Api.Entities.Favorite", b =>
                 {
                     b.Property<int>("Id")
@@ -934,6 +1332,45 @@ namespace HomemadeFood.Api.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("HomemadeFood.Api.Entities.ServiceArea", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("BoundaryGeoJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("ServiceAreas");
+                });
+
             modelBuilder.Entity("HomemadeFood.Api.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1118,6 +1555,188 @@ namespace HomemadeFood.Api.Migrations
                     b.Navigation("Cart");
 
                     b.Navigation("Food");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierAvailability", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.CourierProfile", "CourierProfile")
+                        .WithOne()
+                        .HasForeignKey("HomemadeFood.Api.Entities.CourierAvailability", "CourierProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourierProfile");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierProfile", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.DeliveryProvider", "DeliveryProvider")
+                        .WithMany()
+                        .HasForeignKey("DeliveryProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("HomemadeFood.Api.Entities.CourierProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DeliveryProvider");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.CourierServiceArea", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.CourierProfile", "CourierProfile")
+                        .WithMany()
+                        .HasForeignKey("CourierProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.ServiceArea", "ServiceArea")
+                        .WithMany()
+                        .HasForeignKey("ServiceAreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourierProfile");
+
+                    b.Navigation("ServiceArea");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.Delivery", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.DeliveryProvider", "DeliveryProvider")
+                        .WithMany()
+                        .HasForeignKey("DeliveryProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.DeliveryQuote", "DeliveryQuote")
+                        .WithOne()
+                        .HasForeignKey("HomemadeFood.Api.Entities.Delivery", "DeliveryQuoteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HomemadeFood.Api.Entities.Order", "Order")
+                        .WithOne()
+                        .HasForeignKey("HomemadeFood.Api.Entities.Delivery", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.ServiceArea", "ServiceArea")
+                        .WithMany()
+                        .HasForeignKey("ServiceAreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DeliveryProvider");
+
+                    b.Navigation("DeliveryQuote");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("ServiceArea");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryAssignment", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.User", "AssignedByUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.CourierProfile", "CourierProfile")
+                        .WithMany()
+                        .HasForeignKey("CourierProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.Delivery", "Delivery")
+                        .WithMany()
+                        .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedByUser");
+
+                    b.Navigation("CourierProfile");
+
+                    b.Navigation("Delivery");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryEvent", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HomemadeFood.Api.Entities.Delivery", "Delivery")
+                        .WithMany()
+                        .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("Delivery");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryProviderServiceArea", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.DeliveryProvider", "DeliveryProvider")
+                        .WithMany()
+                        .HasForeignKey("DeliveryProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.ServiceArea", "ServiceArea")
+                        .WithMany()
+                        .HasForeignKey("ServiceAreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DeliveryProvider");
+
+                    b.Navigation("ServiceArea");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.DeliveryQuote", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.DeliveryProvider", "DeliveryProvider")
+                        .WithMany()
+                        .HasForeignKey("DeliveryProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.ProducerProfile", "ProducerProfile")
+                        .WithMany()
+                        .HasForeignKey("ProducerProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.ServiceArea", "ServiceArea")
+                        .WithMany()
+                        .HasForeignKey("ServiceAreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("DeliveryProvider");
+
+                    b.Navigation("ProducerProfile");
+
+                    b.Navigation("ServiceArea");
                 });
 
             modelBuilder.Entity("HomemadeFood.Api.Entities.Favorite", b =>
