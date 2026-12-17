@@ -323,6 +323,16 @@ namespace HomemadeFood.Api.Migrations
                     b.Property<double>("DropoffLongitude")
                         .HasColumnType("double");
 
+                    b.Property<string>("ExternalReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsExternal")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
@@ -498,6 +508,10 @@ namespace HomemadeFood.Api.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("DeliveryProviders");
@@ -513,6 +527,10 @@ namespace HomemadeFood.Api.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.HasKey("DeliveryProviderId", "ServiceAreaId");
 
@@ -1362,6 +1380,10 @@ namespace HomemadeFood.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

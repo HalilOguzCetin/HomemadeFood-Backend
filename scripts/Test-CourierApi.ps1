@@ -1,5 +1,10 @@
-param(
-    [string]$SecretFile
+﻿param(
+    [string]$SecretFile,
+    [switch]$DeviceFixture,
+    [switch]$DemoDisabled,
+    [string]$StateFile,
+    [string]$StopFile,
+    [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Configuration = 'CourierTests'
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -19,11 +24,15 @@ try {
         $secrets = $null
     }
     # Separate build configuration avoids the executable used by Visual Studio.
-    dotnet build $project --configuration CourierSchema
+    $configuration = if ($DeviceFixture) { 'DeviceChecks' } else { $Configuration }
+    dotnet build $project --configuration $configuration
     if ($LASTEXITCODE -ne 0) { throw 'Integration test build failed.' }
-    $runner = Join-Path $repoRoot 'HomemadeFood.Api.IntegrationTests/bin/CourierSchema/net8.0/HomemadeFood.Api.IntegrationTests.dll'
-    $api = Join-Path $repoRoot 'HomemadeFood.Api/bin/CourierSchema/net8.0/HomemadeFood.Api.dll'
-    dotnet $runner --api-dll $api
+    $runner = Join-Path $repoRoot "HomemadeFood.Api.IntegrationTests/bin/$configuration/net8.0/HomemadeFood.Api.IntegrationTests.dll"
+    $api = Join-Path $repoRoot "HomemadeFood.Api/bin/$configuration/net8.0/HomemadeFood.Api.dll"
+    if ($DeviceFixture) {
+        if (-not $StateFile -or -not $StopFile) { throw 'Device fixtures require fresh StateFile and StopFile paths.' }
+        dotnet $runner --api-dll $api --device-fixture --state-file $StateFile --stop-file $StopFile
+    } elseif ($DemoDisabled) { dotnet $runner --api-dll $api --demo-disabled } else { dotnet $runner --api-dll $api }
     if ($LASTEXITCODE -ne 0) { throw 'Courier API integration tests failed.' }
 } finally {
     if ($null -eq $oldConnection) { Remove-Item Env:TEST_MYSQL_CONNECTION -ErrorAction SilentlyContinue }

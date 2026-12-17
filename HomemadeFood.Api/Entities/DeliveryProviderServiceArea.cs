@@ -7,4 +7,5 @@ public class DeliveryProviderServiceArea
     public int ServiceAreaId { get; set; }
     public ServiceArea ServiceArea { get; set; } = null!;
     public bool IsActive { get; set; } = false;
+    public int Version { get; set; } = 1;
 }

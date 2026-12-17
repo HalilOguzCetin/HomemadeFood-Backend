@@ -9,5 +9,6 @@ public class ServiceArea
     // Geographic coverage must be validated before enabling a service area.
     public string BoundaryGeoJson { get; set; } = string.Empty;
     public bool IsActive { get; set; } = false;
+    public int Version { get; set; } = 1;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

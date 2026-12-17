@@ -1,4 +1,4 @@
-using HomemadeFood.Api.Interfaces;
+﻿using HomemadeFood.Api.Interfaces;
 using HomemadeFood.Api.DTOs.Courier;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,8 +9,12 @@ namespace HomemadeFood.Api.Controllers;
 [ApiController]
 [Route("api/Courier")]
 [Authorize]
+[NonController]
 public sealed class CourierController(ICourierService service) : CourierApiControllerBase
 {
+    [HttpPost("heartbeat")]
+    public Task<IActionResult> Heartbeat(CancellationToken ct)
+        => ExecuteAsync(user => service.HeartbeatAsync(user, ct));
     [HttpGet("my-availability")]
     public Task<IActionResult> Availability(CancellationToken ct)
         => ExecuteAsync(user => service.GetMyAvailabilityAsync(user, ct));

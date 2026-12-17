@@ -3,6 +3,7 @@
     public class OrderResponse
     {
         public int OrderId { get; set; }
+        public bool HasCourierDelivery { get; set; }
 
         public int ProducerProfileId { get; set; }
 

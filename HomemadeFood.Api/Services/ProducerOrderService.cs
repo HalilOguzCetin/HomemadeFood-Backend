@@ -51,8 +51,9 @@ namespace HomemadeFood.Api.Services
                     .GetByProducerProfileIdAsync(
                         producerProfile.Id);
 
+            var courierOrders = await _orderRepository.GetCourierOrderIdsAsync(orders.Select(x => x.Id));
             return orders
-                .Select(MapToResponse)
+                .Select(order => MapToResponse(order, courierOrders.Contains(order.Id)))
                 .ToList();
         }
 
@@ -175,6 +176,14 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
+            // Courier deliveries can only leave the kitchen / be completed through
+            // the verified handoff flow. Legacy self-delivery orders stay unchanged.
+            if (newStatus is OrderStatuses.OutForDelivery or OrderStatuses.Delivered &&
+                await _orderRepository.HasCourierDeliveryAsync(orderId))
+            {
+                return null;
+            }
+
             // Sipariş durumlarının yanlış sırayla
             // değiştirilmesini engeller.
             if (!string.Equals(
@@ -225,7 +234,7 @@ namespace HomemadeFood.Api.Services
                 await _orderRepository
                     .SaveChangesAsync();
 
-                return MapToResponse(order);
+                return MapToResponse(order, await _orderRepository.HasCourierDeliveryAsync(order.Id));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -244,10 +253,11 @@ namespace HomemadeFood.Api.Services
         }
 
         private static ProducerOrderResponse MapToResponse(
-            OrderEntity order)
+            OrderEntity order, bool hasCourierDelivery = false)
         {
             return new ProducerOrderResponse
             {
+                HasCourierDelivery = hasCourierDelivery,
                 OrderId =
                     order.Id,
 

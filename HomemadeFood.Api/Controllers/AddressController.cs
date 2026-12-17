@@ -9,6 +9,7 @@ using System.Security.Claims;
 namespace HomemadeFood.Api.Controllers
 {
     [ApiController]
+    [AddressConflictFilter]
     [Route("api/[controller]")]
     [Authorize(Roles = UserRoles.Customer)]
     public class AddressController : ControllerBase

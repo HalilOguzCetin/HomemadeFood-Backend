@@ -1,4 +1,7 @@
 ﻿using HomemadeFood.Api.Constants;
+using HomemadeFood.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
 using HomemadeFood.Api.DTOs.Review;
 using HomemadeFood.Api.Interfaces;
 using ReviewEntity =
@@ -8,6 +11,8 @@ namespace HomemadeFood.Api.Services
 {
     public class ReviewService : IReviewService
     {
+        private readonly AppDbContext _db;
+
         private readonly IReviewRepository
             _reviewRepository;
 
@@ -19,9 +24,11 @@ namespace HomemadeFood.Api.Services
 
         public ReviewService(
             IReviewRepository reviewRepository,
+            AppDbContext db,
             IOrderRepository orderRepository,
             IAppClock appClock)
         {
+            _db = db;
             _reviewRepository =
                 reviewRepository;
 
@@ -32,8 +39,26 @@ namespace HomemadeFood.Api.Services
                 appClock;
         }
 
-        public async Task<ReviewResponse?>
-            CreateReviewAsync(
+        public Task<ReviewResponse?> CreateReviewAsync(int customerId, CreateReviewRequest request) =>
+            Atomic(() => CreateCoreAsync(customerId, request), (ReviewResponse?)null);
+
+        private static bool IsConflict(Exception error) {
+            for (Exception? current = error; current != null; current = current.InnerException)
+                if (current is MySqlConnector.MySqlException { Number: 1062 or 1205 or 1213 }) return true;
+            return false;
+        }
+
+        private async Task<T> Atomic<T>(Func<Task<T>> operation, T conflict) {
+            try {
+                await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                var result = await operation();
+                await tx.CommitAsync();
+                return result;
+            } catch (Exception e) when (IsConflict(e)) { return conflict; }
+        }
+
+        private async Task<ReviewResponse?>
+            CreateCoreAsync(
                 int customerId,
                 CreateReviewRequest request)
         {
@@ -183,8 +208,11 @@ namespace HomemadeFood.Api.Services
                 .ToList();
         }
 
-        public async Task<bool>
-            DeleteReviewAsync(
+        public Task<bool> DeleteReviewAsync(int customerId, int reviewId) =>
+            Atomic(() => DeleteCoreAsync(customerId, reviewId), false);
+
+        private async Task<bool>
+            DeleteCoreAsync(
                 int customerId,
                 int reviewId)
         {

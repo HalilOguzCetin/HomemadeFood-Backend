@@ -3,6 +3,7 @@ using HomemadeFood.Api.Data;
 using HomemadeFood.Api.DTOs.Order;
 using HomemadeFood.Api.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
 using OrderEntity = HomemadeFood.Api.Entities.Order;
 using OrderItemEntity = HomemadeFood.Api.Entities.OrderItem;
 
@@ -70,7 +71,26 @@ namespace HomemadeFood.Api.Services
                     user.NormalizedPhone != "");
         }
 
-        public async Task<OrderResponse?> CreateOrderAsync(
+        public async Task<OrderResponse?> CreateOrderAsync(int customerId, CreateOrderRequest request)
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            try
+            {
+                var result = await CreateOrderCoreAsync(customerId, request);
+                if (result != null) await transaction.CommitAsync();
+                return result;
+            }
+            catch (DbUpdateConcurrencyException) { return null; }
+            catch (Exception ex) when (IsWriteConflict(ex)) { return null; }
+        }
+        private static bool IsWriteConflict(Exception ex)
+        {
+            for (Exception? current = ex; current != null; current = current.InnerException)
+                if (current is MySqlException { Number: 1062 or 1205 or 1213 }) return true;
+            return false;
+        }
+
+        private async Task<OrderResponse?> CreateOrderCoreAsync(
             int customerId,
             CreateOrderRequest request)
         {
@@ -236,6 +256,18 @@ namespace HomemadeFood.Api.Services
                 cart.Items.Sum(
                     item => item.Quantity);
 
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "Turkey Standard Time" : "Europe/Istanbul");
+            var localDate = TimeZoneInfo.ConvertTimeFromUtc(_appClock.UtcNow, zone).Date;
+            var dayStart = TimeZoneInfo.ConvertTimeToUtc(localDate, zone);
+            var dayEnd = TimeZoneInfo.ConvertTimeToUtc(localDate.AddDays(1), zone);
+            var foodIds = cart.Items.Select(x => x.FoodId).ToArray();
+            var quantities = await _dbContext.OrderItems
+                .Where(x => foodIds.Contains(x.FoodId) && x.Order.CreatedAt >= dayStart && x.Order.CreatedAt < dayEnd &&
+                    ((x.Order.Status != OrderStatuses.Cancelled && x.Order.Status != OrderStatuses.Rejected) ||
+                     _dbContext.Deliveries.Any(d => d.OrderId == x.OrderId && d.PickedUpAt != null)))
+                .GroupBy(x => x.FoodId).Select(g => new { FoodId = g.Key, Quantity = g.Sum(x => x.Quantity) }).ToDictionaryAsync(x => x.FoodId, x => x.Quantity);
+            if (cart.Items.Any(x => x.Food.DailyCapacity <= 0 || quantities.GetValueOrDefault(x.FoodId) + x.Quantity > x.Food.DailyCapacity)) return null;
+
             var capacityReserved =
                 _producerCapacityService.TryReserve(
                     producer,
@@ -361,8 +393,9 @@ namespace HomemadeFood.Api.Services
                     .GetByCustomerIdAsync(
                         customerId);
 
+            var courierOrders = await _orderRepository.GetCourierOrderIdsAsync(orders.Select(x => x.Id));
             return orders
-                .Select(MapToResponse)
+                .Select(order => MapToResponse(order, courierOrders.Contains(order.Id)))
                 .ToList();
         }
 
@@ -382,7 +415,7 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
-            return MapToResponse(order);
+            return MapToResponse(order, await _orderRepository.HasCourierDeliveryAsync(order.Id));
         }
 
         public async Task<OrderResponse?>
@@ -441,10 +474,11 @@ namespace HomemadeFood.Api.Services
         }
 
         private static OrderResponse MapToResponse(
-            OrderEntity order)
+            OrderEntity order, bool hasCourierDelivery = false)
         {
             return new OrderResponse
             {
+                HasCourierDelivery = hasCourierDelivery,
                 OrderId =
                     order.Id,
 

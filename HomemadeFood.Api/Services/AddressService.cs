@@ -14,7 +14,14 @@ namespace HomemadeFood.Api.Services
             _addressRepository = addressRepository;
         }
 
-        public async Task<AddressResponse> CreateAddressAsync(
+        public Task<AddressResponse> CreateAddressAsync(int userId, CreateAddressRequest request) =>
+            _addressRepository.InTransactionAsync(userId, () => CreateCoreAsync(userId, request));
+        public Task<AddressResponse?> UpdateAddressAsync(int userId, int addressId, UpdateAddressRequest request) =>
+            _addressRepository.InTransactionAsync(userId, () => UpdateCoreAsync(userId, addressId, request));
+        public Task<bool> DeleteAddressAsync(int userId, int addressId) =>
+            _addressRepository.InTransactionAsync(userId, () => DeleteCoreAsync(userId, addressId));
+
+        private async Task<AddressResponse> CreateCoreAsync(
             int userId,
             CreateAddressRequest request)
         {
@@ -111,7 +118,7 @@ namespace HomemadeFood.Api.Services
         }
 
         public async Task<AddressResponse?>
-            UpdateAddressAsync(
+            UpdateCoreAsync(
                 int userId,
                 int addressId,
                 UpdateAddressRequest request)
@@ -203,7 +210,7 @@ namespace HomemadeFood.Api.Services
         }
 
         public async Task<bool>
-            DeleteAddressAsync(
+            DeleteCoreAsync(
                 int userId,
                 int addressId)
         {

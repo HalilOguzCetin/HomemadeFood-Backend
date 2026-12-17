@@ -60,8 +60,10 @@ namespace HomemadeFood.Api.Services
                 CreatedAt = DateTime.UtcNow
             };
 
-            await _favoriteRepository.AddAsync(favorite);
-            await _favoriteRepository.SaveChangesAsync();
+            try {
+                await _favoriteRepository.AddAsync(favorite);
+                await _favoriteRepository.SaveChangesAsync();
+            } catch (Exception e) when (IsConflict(e)) { return false; }
 
             return true;
         }
@@ -83,9 +85,17 @@ namespace HomemadeFood.Api.Services
 
             _favoriteRepository.Remove(favorite);
 
-            await _favoriteRepository.SaveChangesAsync();
+            try { await _favoriteRepository.SaveChangesAsync(); }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException) { return false; }
+            catch (Exception e) when (IsConflict(e)) { return false; }
 
             return true;
+        }
+
+        private static bool IsConflict(Exception error) {
+            for (Exception? current=error; current!=null; current=current.InnerException)
+                if (current is MySqlConnector.MySqlException { Number:1062 or 1205 or 1213 }) return true;
+            return false;
         }
 
         private static FavoriteResponse MapToResponse(

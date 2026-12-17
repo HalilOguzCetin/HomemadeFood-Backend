@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace HomemadeFood.Api.DTOs.Address
 {
@@ -31,14 +31,22 @@ namespace HomemadeFood.Api.DTOs.Address
         public double Longitude { get; set; }
 
         public bool IsDefault { get; set; }
+        [Required(ErrorMessage = "İl bilgisi zorunludur."), MaxLength(100)]
         public string City { get; set; } = string.Empty;
+        [Required(ErrorMessage = "İlçe bilgisi zorunludur."), MaxLength(100)]
         public string District { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Mahalle bilgisi zorunludur."), MaxLength(120)]
         public string Neighborhood { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Cadde veya sokak bilgisi zorunludur."), MaxLength(150)]
         public string Street { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Bina numarası bilgisi zorunludur."), MaxLength(30)]
         public string BuildingNo { get; set; } = string.Empty;
 
+        [MaxLength(20)]
         public string? Floor { get; set; }
+        [MaxLength(20)]
         public string? ApartmentNo { get; set; }
+        [MaxLength(300)]
         public string? AddressNote { get; set; }
     }
 }

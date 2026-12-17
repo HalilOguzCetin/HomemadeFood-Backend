@@ -38,6 +38,6 @@ public sealed record CourierProfileResponse(int Id, int UserId, int DeliveryProv
 public sealed record CourierAvailabilityResponse(int CourierProfileId, bool IsOnline,
     bool IsAvailable, bool HasActiveAssignment, DateTime? LastSeenAt, int Version);
 public sealed record CourierAssignmentResponse(long Id, long DeliveryId, int CourierProfileId,
-    string Status, DateTime OfferedAt, DateTime ExpiresAt, DateTime? AcceptedAt);
+    string Status, DateTime OfferedAt, DateTime ExpiresAt, DateTime? AcceptedAt, string? DeliveryStatus = null);
 public sealed record DeliveryDispatchResponse(long Id, int OrderId, int DeliveryProviderId,
     int ServiceAreaId, string Status, string OrderStatus, int Version);

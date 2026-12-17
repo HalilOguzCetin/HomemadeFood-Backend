@@ -2,12 +2,35 @@
 using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using HomemadeFood.Api.Infrastructure;
+using MySqlConnector;
 
 namespace HomemadeFood.Api.Repositories
 {
     public class AddressRepository : IAddressRepository
     {
         private readonly AppDbContext _context;
+
+        public async Task<T> InTransactionAsync<T>(int userId, Func<Task<T>> operation)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            try
+            {
+                // Lock the owner first, including when there are no addresses yet.
+                await _context.Users.FromSqlInterpolated($"SELECT * FROM Users WHERE Id = {userId} FOR UPDATE").AsNoTracking().ToListAsync();
+                var result = await operation();
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch (DbUpdateConcurrencyException) { throw new AddressConflictException(); }
+            catch (Exception ex) when (IsConflict(ex)) { throw new AddressConflictException(); }
+        }
+        private static bool IsConflict(Exception ex)
+        {
+            for (Exception? current = ex; current != null; current = current.InnerException)
+                if (current is MySqlException { Number: 1062 or 1205 or 1213 }) return true;
+            return false;
+        }
 
         public AddressRepository(AppDbContext context)
         {

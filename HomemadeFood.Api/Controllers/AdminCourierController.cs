@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.DTOs.Courier;
 using HomemadeFood.Api.Interfaces;
@@ -10,6 +10,7 @@ namespace HomemadeFood.Api.Controllers;
 [ApiController]
 [Route("api/Admin/couriers")]
 [Authorize(Roles = UserRoles.Admin)]
+[NonController]
 public sealed class AdminCourierController(ICourierService service) : CourierApiControllerBase
 {
     [HttpGet]

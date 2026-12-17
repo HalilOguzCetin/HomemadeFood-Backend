@@ -4,6 +4,8 @@ namespace HomemadeFood.Api.Interfaces
 {
     public interface IOrderRepository
     {
+        Task<bool> HasCourierDeliveryAsync(int orderId);
+        Task<HashSet<int>> GetCourierOrderIdsAsync(IEnumerable<int> orderIds);
         Task AddAsync(
             Order order);
 

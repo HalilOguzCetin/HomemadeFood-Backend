@@ -1,4 +1,4 @@
-using HomemadeFood.Api.Entities;
+﻿using HomemadeFood.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomemadeFood.Api.Data;
@@ -10,6 +10,7 @@ internal static class DeliveryModelConfiguration
         model.Entity<DeliveryProvider>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Version).IsConcurrencyToken();
         });
         model.Entity<ServiceArea>(e =>
         {
@@ -18,10 +19,12 @@ internal static class DeliveryModelConfiguration
             e.Property(x => x.Name).HasMaxLength(150).IsRequired();
             e.Property(x => x.City).HasMaxLength(100).IsRequired();
             e.Property(x => x.BoundaryGeoJson).IsRequired();
+            e.Property(x => x.Version).IsConcurrencyToken();
         });
         model.Entity<DeliveryProviderServiceArea>(e =>
         {
             e.HasKey(x => new { x.DeliveryProviderId, x.ServiceAreaId });
+            e.Property(x => x.Version).IsConcurrencyToken();
             e.HasOne(x => x.DeliveryProvider).WithMany().HasForeignKey(x => x.DeliveryProviderId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.ServiceArea).WithMany().HasForeignKey(x => x.ServiceAreaId).OnDelete(DeleteBehavior.Restrict);
         });
@@ -68,6 +71,7 @@ internal static class DeliveryModelConfiguration
             e.Property(x => x.DropoffAddress).HasMaxLength(500).IsRequired();
             e.Property(x => x.DeliveryFee).HasPrecision(18, 2);
             e.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+            e.Property(x => x.ExternalReference).HasMaxLength(100);
             e.Property(x => x.PickupCodeHash).HasMaxLength(128);
             e.Property(x => x.DropoffCodeHash).HasMaxLength(128);
             e.Property(x => x.Version).IsConcurrencyToken();

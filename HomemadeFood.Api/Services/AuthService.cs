@@ -8,6 +8,8 @@ namespace HomemadeFood.Api.Services
 {
     public class AuthService : IAuthService
     {
+        private readonly ICourierRepository _courierRepository;
+
         private readonly IUserRepository
             _userRepository;
 
@@ -48,6 +50,7 @@ namespace HomemadeFood.Api.Services
 
         public AuthService(
             IUserRepository userRepository,
+            ICourierRepository courierRepository,
             IJwtTokenGenerator jwtTokenGenerator,
             IAppClock appClock,
             IVerificationChallengeService
@@ -58,6 +61,7 @@ namespace HomemadeFood.Api.Services
             IPhoneNumberNormalizer
                 phoneNumberNormalizer)
         {
+            _courierRepository = courierRepository;
             _userRepository =
                 userRepository;
 
@@ -511,7 +515,7 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
-            return MapToProfileResponse(
+            return await MapToProfileResponseAsync(
                 user);
         }
 
@@ -537,7 +541,7 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
-            return MapToProfileResponse(
+            return await MapToProfileResponseAsync(
                 user);
         }
 
@@ -596,16 +600,17 @@ namespace HomemadeFood.Api.Services
             await _userRepository
                 .SaveChangesAsync();
 
-            return MapToProfileResponse(
+            return await MapToProfileResponseAsync(
                 user);
         }
 
-        private static AuthProfileResponse
-            MapToProfileResponse(
+        private Task<AuthProfileResponse>
+            MapToProfileResponseAsync(
                 User user)
         {
-            return new AuthProfileResponse
+            return Task.FromResult(new AuthProfileResponse
             {
+                CanUseCourierMode = false,
                 UserId =
                     user.Id,
 
@@ -643,7 +648,7 @@ namespace HomemadeFood.Api.Services
                 ProducerVerificationStatus =
                     user.ProducerProfile?
                         .VerificationStatus
-            };
+            });
         }
 
         private static bool CanUseProducerMode(

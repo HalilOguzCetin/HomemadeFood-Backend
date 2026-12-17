@@ -4,6 +4,7 @@ namespace HomemadeFood.Api.Interfaces;
 
 public interface ICourierService
 {
+    Task<CourierAvailabilityResponse> HeartbeatAsync(int userId, CancellationToken ct);
     Task<CourierProfileResponse> CreateAsync(CreateCourierRequest request, int adminId, CancellationToken ct);
     Task<List<CourierProfileResponse>> ListAsync(int page, CancellationToken ct);
     Task<CourierProfileResponse> ReviewAsync(int id, ReviewCourierRequest request, int adminId, CancellationToken ct);

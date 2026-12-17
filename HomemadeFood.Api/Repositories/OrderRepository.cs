@@ -7,6 +7,10 @@ namespace HomemadeFood.Api.Repositories
 {
     public class OrderRepository : IOrderRepository
     {
+        public Task<bool> HasCourierDeliveryAsync(int orderId) =>
+            _context.Deliveries.AnyAsync(x => x.OrderId == orderId && x.Status != DeliveryStatus.Cancelled);
+        public async Task<HashSet<int>> GetCourierOrderIdsAsync(IEnumerable<int> orderIds) =>
+            (await _context.Deliveries.AsNoTracking().Where(x => orderIds.Contains(x.OrderId) && x.Status != DeliveryStatus.Cancelled).Select(x => x.OrderId).ToListAsync()).ToHashSet();
         private readonly AppDbContext _context;
 
         public OrderRepository(

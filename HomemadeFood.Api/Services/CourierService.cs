@@ -12,7 +12,16 @@ public sealed class CourierService(ICourierRepository repo, IAppClock clock, ILo
     private static CourierOperationException Conflict(string message) => new(409, "COURIER_CONFLICT", message);
     private static CourierOperationException Forbidden() => new(403, "COURIER_NOT_APPROVED", "Aktif ve onaylı kurye profili gereklidir.");
     private static CourierProfileResponse Profile(CourierProfile p) => new(p.Id, p.UserId, p.DeliveryProviderId, p.ApprovalStatus.ToString(), p.VehicleType, p.VehiclePlate, p.HasThermalBag, p.Version);
-    private static CourierAssignmentResponse Assignment(DeliveryAssignment a) => new(a.Id, a.DeliveryId, a.CourierProfileId, a.Status.ToString(), a.OfferedAt, a.ExpiresAt, a.AcceptedAt);
+    private static CourierAssignmentResponse Assignment(DeliveryAssignment a) => new(a.Id, a.DeliveryId, a.CourierProfileId, a.Status.ToString(), a.OfferedAt, a.ExpiresAt, a.AcceptedAt, a.Delivery?.Status.ToString());
+    public Task<CourierAvailabilityResponse> HeartbeatAsync(int userId, CancellationToken ct) => repo.InTransactionAsync(async () =>
+    {
+        var p = await ApprovedAsync(userId, ct);
+        var a = await repo.GetAvailabilityAsync(p.Id, ct) ?? throw Missing();
+        // A heartbeat never switches an offline courier online or changes their break setting.
+        if (a.IsOnline) { a.LastSeenAt = clock.UtcNow; a.Version++; }
+        await ExpireOffersAsync(p.Id, null, ct);
+        return await AvailabilityAsync(a, ct);
+    }, ct);
     private async Task<CourierProfile> ApprovedAsync(int userId, CancellationToken ct)
     {
         var profile = await repo.GetProfileByUserAsync(userId, ct) ?? throw Forbidden();

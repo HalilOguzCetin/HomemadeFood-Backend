@@ -5,6 +5,7 @@ namespace HomemadeFood.Api.DTOs.ProducerOrder
     public class ProducerOrderResponse
     {
         public int OrderId { get; set; }
+        public bool HasCourierDelivery { get; set; }
 
         public int? RecommendationSearchId { get; set; }
 

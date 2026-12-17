@@ -4,6 +4,8 @@
     {
         public int UserId { get; set; }
 
+        public bool CanUseCourierMode { get; set; }
+
         public string FullName { get; set; } =
             string.Empty;
 

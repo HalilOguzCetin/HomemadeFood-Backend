@@ -1,8 +1,11 @@
-namespace HomemadeFood.Api.Entities;
+﻿namespace HomemadeFood.Api.Entities;
 
 public class Delivery
 {
     public long Id { get; set; }
+    public bool IsExternal { get; set; }
+    public bool IsDemo { get; set; }
+    public string? ExternalReference { get; set; }
     public int OrderId { get; set; }
     public Order Order { get; set; } = null!;
     public int DeliveryProviderId { get; set; }

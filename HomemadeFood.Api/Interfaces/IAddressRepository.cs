@@ -4,6 +4,7 @@ namespace HomemadeFood.Api.Interfaces
 {
     public interface IAddressRepository
     {
+        Task<T> InTransactionAsync<T>(int userId, Func<Task<T>> operation);
         Task AddAsync(Address address);
 
         Task<List<Address>> GetByUserIdAsync(int userId);
