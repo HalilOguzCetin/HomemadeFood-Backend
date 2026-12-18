@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.DTOs.Food;
+using HomemadeFood.Api.DTOs.Food;
 
 namespace HomemadeFood.Api.Interfaces
 {
@@ -46,7 +46,7 @@ namespace HomemadeFood.Api.Interfaces
          */
         Task<List<PopularFoodResponse>>
             GetPopularFoodsAsync(
-                int limit);
+                int limit, string? city = null);
 
         Task<FoodResponse?>
             UpdateFoodAvailabilityAsync(

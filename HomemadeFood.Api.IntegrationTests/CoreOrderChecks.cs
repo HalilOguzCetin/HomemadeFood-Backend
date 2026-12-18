@@ -17,11 +17,31 @@ internal static class CoreOrderChecks
             NormalizedPhone = "+90555100000" + n, IsPhoneVerified = true, PhoneVerifiedAt = DateTime.UtcNow, IsEmailVerified = true };
         var buyer = Account("buyer", 1); var other = Account("other", 2); var racer = Account("racer", 3);
         var seller = Account("seller", 4); var courier = Account("courier", 5);
-        var producer = new ProducerProfile { User = seller, BusinessName = "Role Test Kitchen", Address = "Test pickup kitchen", Latitude = 41, Longitude = 29,
+        var producer = new ProducerProfile { User = seller, BusinessName = "Role Test Kitchen", City = "İstanbul", Address = "Test pickup kitchen", Latitude = 41, Longitude = 29,
             IsApproved = true, VerificationStatus = "Approved", DailyCapacity = 100, RemainingCapacity = 100 };
         var food = new Food { ProducerProfile = producer, Category = new Category { Name = "Role Test Category" }, Name = "Role Test Meal", Price = 50,
             Description = "Integration test food", Ingredients = "Test ingredients", DailyCapacity = 10 };
         await Mutate(async db => { db.AddRange(buyer, other, racer, courier, food); await Task.CompletedTask; });
+        var istanbulFood = await Data(get, "/api/Food/popular?city=" + Uri.EscapeDataString(" İstanbul "), buyer);
+        var manisaFood = await Data(get, "/api/Food/popular?city=Manisa", buyer);
+        check(istanbulFood.EnumerateArray().Any(x => x.GetProperty("id").GetInt32() == food.Id)
+            && !manisaFood.EnumerateArray().Any(x => x.GetProperty("id").GetInt32() == food.Id), "Popular food is filtered by delivery city before ranking and limiting");
+        var istanbulStores = await Data(get, "/api/Producer/storefronts/popular?city=" + Uri.EscapeDataString("İstanbul"), buyer);
+        var manisaStores = await Data(get, "/api/Producer/storefronts/popular?city=Manisa", buyer);
+        check(istanbulStores.EnumerateArray().Any(x => x.GetProperty("producerProfileId").GetInt32() == producer.Id)
+            && !manisaStores.EnumerateArray().Any(x => x.GetProperty("producerProfileId").GetInt32() == producer.Id), "Popular storefronts never fall back to another city");
+        await send(get, "/api/Food/popular?city=%20", buyer, null, 400);
+        await send(get, "/api/Producer/storefronts/popular?city=" + new string('x', 101), buyer, null, 400);
+        check(true, "Popular list APIs reject blank or overlong city filters");
+        foreach (var route in new[] { "/api/Admin/users", "/api/Admin/orders", "/api/Admin/producer-applications" }) {
+            await send(get, route, null, null, 401);
+            await send(get, route, buyer, null, 403);
+            await send(get, route, seller, null, 403);
+            await send(get, route, admin, null, 200);
+            check(true, "Admin management lists require administrator privileges: " + route);
+        }
+        await send(HttpMethod.Patch, $"/api/Admin/users/{admin.Id}/status", admin, new { isActive = false }, 400);
+        check(true, "Administrator cannot disable their own account");
         Dictionary<string, object?> Address(string title, bool isDefault = false) => new() {
             ["title"] = title, ["fullAddress"] = "Test delivery street No 1", ["city"] = "İstanbul", ["district"] = "Üsküdar",
             ["neighborhood"] = "Test", ["street"] = "Test Street", ["buildingNo"] = "1", ["latitude"] = 41.02, ["longitude"] = 29.04, ["isDefault"] = isDefault

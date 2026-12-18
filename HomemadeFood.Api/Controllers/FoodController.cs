@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.Constants;
+using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.DTOs.Common;
 using HomemadeFood.Api.DTOs.Food;
 using HomemadeFood.Api.Interfaces;
@@ -69,9 +69,10 @@ namespace HomemadeFood.Api.Controllers
         public async Task<IActionResult>
             GetPopularFoods(
                 [FromQuery]
-                int limit = 8)
+                int limit = 8, [FromQuery] string? city = null)
         {
             if (
+                (Request.Query.ContainsKey("city") && (string.IsNullOrWhiteSpace(city) || city.Length > 100)) ||
                 limit < 1 ||
                 limit > 20
             )
@@ -85,7 +86,7 @@ namespace HomemadeFood.Api.Controllers
             var foods =
                 await _foodService
                     .GetPopularFoodsAsync(
-                        limit);
+                        limit, city?.Trim());
 
             return Ok(
                 ApiResponse<

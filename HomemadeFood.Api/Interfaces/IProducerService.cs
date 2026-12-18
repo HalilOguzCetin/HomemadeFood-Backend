@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.DTOs.Producer;
+using HomemadeFood.Api.DTOs.Producer;
 using HomemadeFood.Api.DTOs.Common;
 
 namespace HomemadeFood.Api.Interfaces
@@ -33,7 +33,7 @@ namespace HomemadeFood.Api.Interfaces
 
         Task<List<PopularProducerStorefrontResponse>>
             GetPopularStorefrontsAsync(
-                int limit);
+                int limit, string? city = null);
 
         Task<List<NearbyProducerStorefrontResponse>>
             GetNearbyStorefrontsAsync(

@@ -48,6 +48,9 @@ internal static class DeviceFixture
             var food = new Food { ProducerProfile = producer, Category = new Category { Name = "Pixel7 Test Yemekleri" }, Name = "Pixel7 Test Çorbası",
                 Description = "Geçici test yemeği", Ingredients = "Test malzemeleri", Price = 200, DailyCapacity = 100 };
             db.AddRange(admin, courier, customer, provider, area, food);
+            db.Add(new Address { User = customer, Title = "Pixel7 Test Adresi", FullAddress = "İstanbul Üsküdar Test Sokak No: 2",
+                City = "İstanbul", District = "Üsküdar", Neighborhood = "Test", Street = "Test Sokak", BuildingNo = "2",
+                Latitude = 41.025, Longitude = 29.045, IsDefault = true });
             await db.SaveChangesAsync();
             var profile = new CourierProfile { UserId = courier.Id, DeliveryProviderId = provider.Id, VehicleType = "Motorcycle", VehiclePlate = "PIXEL7", HasThermalBag = true };
             db.CourierProfiles.Add(profile);

@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.Constants;
+using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.DTOs.Food;
 using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.Interfaces;
@@ -175,7 +175,7 @@ namespace HomemadeFood.Api.Services
 
         public async Task<List<PopularFoodResponse>>
             GetPopularFoodsAsync(
-                int limit)
+                int limit, string? city = null)
         {
             var safeLimit =
                 Math.Clamp(
@@ -192,7 +192,7 @@ namespace HomemadeFood.Api.Services
             var candidates =
                 await _foodRepository
                     .GetPopularityCandidatesAsync(
-                        fromUtc);
+                        fromUtc, city);
 
             if (candidates.Count == 0)
             {

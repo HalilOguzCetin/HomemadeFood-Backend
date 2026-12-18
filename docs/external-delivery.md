@@ -79,3 +79,9 @@ Güncel koşuda 40 backend kontrol grubu ve Pixel 7 üzerinde 5 ekran testi geç
 - Favorilere eşzamanlı ekleme/silme çakışmaları kontrollü yanıt verir; benzersiz kullanıcı/yemek kaydı korunur.
 - Son koşu: 47 backend kontrol grubu, Android'de 7 ekran testi. Ekran testleri ortak tema, navigasyon, kendi teslimatı, yorum ve iptal/yeniden isteme akışlarını kapsar.
 - Gerçek kurye/e-posta/SMS sağlayıcı bağlantıları ve canlı ödeme, kullanıcı kararı gereği sonraki aşamadadır. Canlı sağlayıcı bağlı değilken gerçek gönderi talebi 503 döner.
+
+## Şehir filtresi ve rol kontrolleri
+
+Popüler yemek/işletme uçları isteğe bağlı `city` parametresini sıralama ve limitten önce uygular. Şehir verildiğinde boş/uzun değerler reddedilir; başka şehre otomatik dönüş yapılmaz. Parametre verilmezse önceki genel liste davranışı korunur. Şehir eşleşmesi kurye hizmet uygunluğu garantisi değildir.
+
+54 HTTP/MySQL kontrol grubu ve güncel Pixel 7 paketinde 11 ekran testi geçti. Cihaz test hesabına kayıtlı teslimat adresi eklendi; test verileri geçici veritabanındadır.

@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.Entities;
+using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.ReadModels;
 
 namespace HomemadeFood.Api.Interfaces
@@ -41,7 +41,7 @@ namespace HomemadeFood.Api.Interfaces
          */
         Task<List<FoodPopularityCandidateReadModel>>
             GetPopularityCandidatesAsync(
-                DateTime fromUtc);
+                DateTime fromUtc, string? city = null);
 
         Task SaveChangesAsync();
 

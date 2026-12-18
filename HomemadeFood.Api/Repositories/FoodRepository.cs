@@ -1,4 +1,4 @@
-﻿using HomemadeFood.Api.Constants;
+using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.Data;
 using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.Interfaces;
@@ -326,7 +326,7 @@ namespace HomemadeFood.Api.Repositories
         public async Task<
             List<FoodPopularityCandidateReadModel>>
             GetPopularityCandidatesAsync(
-                DateTime fromUtc)
+                DateTime fromUtc, string? city = null)
         {
             /*
              * Önce müşteriye gerçekten gösterilebilir
@@ -335,6 +335,7 @@ namespace HomemadeFood.Api.Repositories
             var candidates =
                 await _context.Foods
                     .AsNoTracking()
+                    .Where(food => city == null || food.ProducerProfile.City.Trim() == city.Trim())
                     .Where(food =>
                         food.IsAvailable &&
                         food.Category.IsActive &&
