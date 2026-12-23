@@ -51,6 +51,12 @@ namespace HomemadeFood.Api.Entities
         // andaki toplam puanı.
         public decimal SuitabilityScore { get; set; }
 
+        // UTC cinsinden müşterinin talep ettiği teslimat zamanı.
+        // NULL: anlık sipariş veya bu alan eklenmeden önceki eski sipariş.
+        // MinimumOrderLeadTimeMinutes > 0 ise C3.1B kontrolünde
+        // uygun bir planlanan zaman zorunlu tutulacaktır.
+        public DateTime? RequestedDeliveryAtUtc { get; set; }
+
         public DateTime CreatedAt { get; set; }
             = DateTime.UtcNow;
 

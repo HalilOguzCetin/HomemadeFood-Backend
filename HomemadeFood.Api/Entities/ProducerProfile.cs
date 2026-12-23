@@ -40,14 +40,9 @@ namespace HomemadeFood.Api.Entities
         public decimal Rating { get; set; } = 0;
 
         /*
-         * LEGACY: İşletme seviyesindeki kapasite alanları mevcut akışları
-         * bozmamak için geçici olarak korunur. Yeni kapasite modeli Food
-         * seviyesine taşınacaktır ve bu alanlar karar mekanizmasından
-         * çıkarılacaktır.
+         * Üretici profil güncellemelerinin eşzamanlılık kontrolü.
+         * Yemek bazlı kapasiteyle ilişkili bir sayaç değildir.
          */
-        public int DailyCapacity { get; set; }
-        public int RemainingCapacity { get; set; }
-        public DateOnly? CapacityDate { get; set; }
         public int CapacityVersion { get; set; } = 1;
 
         /*

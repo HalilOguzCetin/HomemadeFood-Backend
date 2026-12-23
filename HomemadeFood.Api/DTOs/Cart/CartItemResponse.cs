@@ -19,6 +19,9 @@
         // false ise checkout güvenli şekilde engellenir.
         public bool IsUnitTypeCurrent { get; set; }
 
+        // Ürünün siparişten önce gerektirdiği asgari süre (dakika).
+        public int MinimumOrderLeadTimeMinutes { get; set; }
+
         public int Quantity { get; set; }
 
         public decimal LineTotal { get; set; }

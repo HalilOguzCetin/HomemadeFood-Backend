@@ -60,7 +60,7 @@ namespace HomemadeFood.Api.Controllers
                 return BadRequest(
                     ApiResponse<OrderResponse>.Fail(
                         ApiResponseCodes.OrderCreationFailed,
-                        "Sipariş oluşturulamadı. İşletme şu anda kapalı, sepet boş, adres geçersiz, yemek satış dışı veya üretici kapasitesi yetersiz olabilir."));
+                        "Sipariş oluşturulamadı. İşletme kapalı, sepet veya adres geçersiz, yemek satış dışı, birim değişmiş, kapasite yetersiz ya da seçilen teslimat saati minimum ön süreyi karşılamıyor olabilir."));
             }
 
             var response =

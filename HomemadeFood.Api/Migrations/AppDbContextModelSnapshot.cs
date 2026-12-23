@@ -761,6 +761,9 @@ namespace HomemadeFood.Api.Migrations
                     b.Property<int?>("RecommendationSearchId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("RequestedDeliveryAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -1110,9 +1113,6 @@ namespace HomemadeFood.Api.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
 
-                    b.Property<DateOnly?>("CapacityDate")
-                        .HasColumnType("date");
-
                     b.Property<int>("CapacityVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
@@ -1126,9 +1126,6 @@ namespace HomemadeFood.Api.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
-
-                    b.Property<int>("DailyCapacity")
-                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1174,9 +1171,6 @@ namespace HomemadeFood.Api.Migrations
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
-
-                    b.Property<int>("RemainingCapacity")
-                        .HasColumnType("int");
 
                     b.Property<string>("Street")
                         .IsRequired()

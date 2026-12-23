@@ -99,16 +99,7 @@ namespace HomemadeFood.Api.Services
                                 .Reviews.Count,
 
                         DailyCapacity =
-                            food.ProducerProfile
-                                .DailyCapacity,
-
-                        RemainingCapacity =
-                            food.ProducerProfile
-                                .RemainingCapacity,
-
-                        CapacityDate =
-                            food.ProducerProfile
-                                .CapacityDate,
+                            food.DailyCapacity,
 
                         ProducerLatitude =
                             food.ProducerProfile
@@ -128,6 +119,15 @@ namespace HomemadeFood.Api.Services
                                 candidate
                                     .ProducerProfileId));
 
+            // Eski ProducerProfile kapasitesi yerine her yemek icin
+            // bugunun Turkiye gunune ait aktif siparis miktarlari
+            // tek sorguda hesaplanir (N+1 sorgu olusmaz).
+            var reservedByFood =
+                await FoodCapacityQuery.GetReservedQuantitiesAsync(
+                    _dbContext,
+                    candidates.Select(candidate => candidate.FoodId),
+                    today);
+
             var recommendations =
                 new List<ProducerRecommendationResponse>();
 
@@ -143,10 +143,16 @@ namespace HomemadeFood.Api.Services
                     continue;
                 }
 
-                var currentCapacity =
-                    candidate.CapacityDate == today
-                        ? candidate.RemainingCapacity
-                        : candidate.DailyCapacity;
+                var reservedQuantity =
+                    reservedByFood.TryGetValue(
+                        candidate.FoodId,
+                        out var usedQuantity)
+                        ? usedQuantity
+                        : 0;
+
+                var currentCapacity = Math.Max(
+                    0,
+                    candidate.DailyCapacity - reservedQuantity);
 
                 var hasEnoughCapacity =
                     request.Quantity.HasValue

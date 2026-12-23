@@ -438,6 +438,8 @@ namespace HomemadeFood.Api.Services
                                     x.UnitTypeSnapshot,
                                 IsUnitTypeCurrent =
                                     isUnitTypeCurrent,
+                                MinimumOrderLeadTimeMinutes =
+                                    x.Food.MinimumOrderLeadTimeMinutes,
                                 Quantity = x.Quantity,
 
                                 LineTotal =

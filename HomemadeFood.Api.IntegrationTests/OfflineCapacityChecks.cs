@@ -1,0 +1,57 @@
+using HomemadeFood.Api.Constants;
+using HomemadeFood.Api.Data;
+using HomemadeFood.Api.Entities;
+using HomemadeFood.Api.Services;
+using Microsoft.EntityFrameworkCore;
+
+internal static class OfflineCapacityChecks
+{
+    // No credentials, server discovery or database execution.
+    public static void Run()
+    {
+        static void Check(bool ok, string name)
+        {
+            if (!ok) throw new InvalidOperationException(name);
+            Console.WriteLine($"PASS {name}");
+        }
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseMySql("Server=offline.invalid", new MySqlServerVersion(new Version(8, 0, 0))).Options;
+        using var db = new AppDbContext(options);
+        Check(!db.Database.HasPendingModelChanges(), "EF model matches the merged snapshot");
+        var producer = db.Model.FindEntityType(typeof(ProducerProfile))!;
+        Check(producer.FindProperty("CapacityVersion")?.IsConcurrencyToken == true &&
+              new[] { "DailyCapacity", "CapacityDate", "RemainingCapacity" }
+                  .All(name => producer.FindProperty(name) == null), "Producer capacity schema");
+        Check(db.Model.FindEntityType(typeof(Food))!.FindProperty("DailyCapacity") != null &&
+              db.Model.FindEntityType(typeof(Order))!.FindProperty("RequestedDeliveryAtUtc")?.IsNullable == true,
+              "Food limit and optional UTC delivery");
+
+        var day = new DateOnly(2026, 12, 24);
+        var start = new DateTime(2026, 12, 23, 21, 0, 0, DateTimeKind.Utc);
+        var end = start.AddDays(1);
+        OrderItem Item(int id, DateTime created, DateTime? requested = null, string status = OrderStatuses.Pending)
+            => new() { OrderId = id, FoodId = 12, Quantity = 2, Order = new Order
+                { Id = id, CreatedAt = created, RequestedDeliveryAtUtc = requested, Status = status } };
+        var items = new[] {
+            Item(1, start), Item(2, start.AddSeconds(-1), start), Item(3, start, end),
+            Item(4, start, status: OrderStatuses.Cancelled), Item(5, start, status: OrderStatuses.Rejected),
+            Item(6, start, status: OrderStatuses.Cancelled), Item(7, end.AddSeconds(-1), status: OrderStatuses.Delivered)
+        }.AsQueryable();
+        var deliveries = new[] { new Delivery { OrderId = 4 }, new Delivery { OrderId = 6, PickedUpAt = start } };
+        var reserved = FoodCapacityQuery.ReservedItems(items, deliveries.AsQueryable(), day).ToList();
+        Check(reserved.Select(x => x.OrderId).SequenceEqual(new[] { 1, 2, 6, 7 }),
+              "Turkey midnight, scheduled orders, cancellations, rejection and return after pickup");
+        Check(FoodCapacityQuery.ReservedItems(items, deliveries.AsQueryable(), day.AddDays(1))
+              .Single().OrderId == 3, "Scheduled item counted only on requested day");
+
+        var query = FoodCapacityQuery.ReservedItems(db.OrderItems, db.Deliveries, day);
+        var ids = new[] { 12, 20 };
+        var sql = query.Where(x => ids.Contains(x.FoodId)).GroupBy(x => x.FoodId)
+            .Select(g => new { Id = g.Key, Total = g.Sum(x => x.Quantity) }).ToQueryString();
+        Check(sql.Contains("PickedUpAt") && sql.Contains("RequestedDeliveryAtUtc") &&
+              sql.Contains("GROUP BY"), "Pomelo translates grouped recommendation query");
+        Check(query.Where(x => x.FoodId == 12).ToQueryString().Contains("PickedUpAt"),
+              "Pomelo translates single food lookup");
+    }
+}

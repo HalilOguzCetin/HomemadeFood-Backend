@@ -18,7 +18,7 @@ internal static class CoreOrderChecks
         var buyer = Account("buyer", 1); var other = Account("other", 2); var racer = Account("racer", 3);
         var seller = Account("seller", 4); var courier = Account("courier", 5);
         var producer = new ProducerProfile { User = seller, BusinessName = "Role Test Kitchen", City = "İstanbul", Address = "Test pickup kitchen", Latitude = 41, Longitude = 29,
-            IsApproved = true, VerificationStatus = "Approved", DailyCapacity = 100, RemainingCapacity = 100 };
+            IsApproved = true, VerificationStatus = "Approved" };
         var food = new Food { ProducerProfile = producer, Category = new Category { Name = "Role Test Category" }, Name = "Role Test Meal", Price = 50,
             Description = "Integration test food", Ingredients = "Test ingredients", DailyCapacity = 10 };
         await Mutate(async db => { db.AddRange(buyer, other, racer, courier, food); await Task.CompletedTask; });

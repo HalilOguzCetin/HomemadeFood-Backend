@@ -35,6 +35,8 @@
         public string Status { get; set; }
             = string.Empty;
 
+        public DateTime? RequestedDeliveryAtUtc { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         public DateTime StatusUpdatedAt { get; set; }

@@ -22,7 +22,7 @@ using Microsoft.AspNetCore.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------
-// ZORUNLU YAPILANDIRMA KONTROLLERÝ
+// ZORUNLU YAPILANDIRMA KONTROLLERÄ°
 // ---------------------------------------------------------
 
 var connectionString =
@@ -32,8 +32,8 @@ var connectionString =
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "ConnectionStrings:DefaultConnection deðeri bulunamadý. " +
-        "Baðlantý bilgisini User Secrets veya uygulama ayarlarýna ekleyin.");
+        "ConnectionStrings:DefaultConnection deÄŸeri bulunamadÄ±. " +
+        "BaÄŸlantÄ± bilgisini User Secrets veya uygulama ayarlarÄ±na ekleyin.");
 }
 
 var jwtKey =
@@ -48,20 +48,20 @@ var jwtAudience =
 if (string.IsNullOrWhiteSpace(jwtKey))
 {
     throw new InvalidOperationException(
-        "Jwt:Key deðeri bulunamadý. " +
-        "JWT anahtarýný User Secrets içine ekleyin.");
+        "Jwt:Key deÄŸeri bulunamadÄ±. " +
+        "JWT anahtarÄ±nÄ± User Secrets iÃ§ine ekleyin.");
 }
 
 if (string.IsNullOrWhiteSpace(jwtIssuer))
 {
     throw new InvalidOperationException(
-        "Jwt:Issuer deðeri bulunamadý.");
+        "Jwt:Issuer deÄŸeri bulunamadÄ±.");
 }
 
 if (string.IsNullOrWhiteSpace(jwtAudience))
 {
     throw new InvalidOperationException(
-        "Jwt:Audience deðeri bulunamadý.");
+        "Jwt:Audience deÄŸeri bulunamadÄ±.");
 }
 var geocodingApiKey =
     builder.Configuration[
@@ -71,14 +71,14 @@ if (string.IsNullOrWhiteSpace(
         geocodingApiKey))
 {
     throw new InvalidOperationException(
-        "GoogleMaps:GeocodingApiKey deðeri bulunamadý. " +
-        "Anahtarý User Secrets içine ekleyin.");
+        "GoogleMaps:GeocodingApiKey deÄŸeri bulunamadÄ±. " +
+        "AnahtarÄ± User Secrets iÃ§ine ekleyin.");
 }
 
 
 
 // ---------------------------------------------------------
-// DOÐRULAMA KODU HASH ANAHTARI
+// DOÄžRULAMA KODU HASH ANAHTARI
 // ---------------------------------------------------------
 
 var verificationHashKey =
@@ -89,8 +89,8 @@ if (string.IsNullOrWhiteSpace(
         verificationHashKey))
 {
     throw new InvalidOperationException(
-        "Verification:HashKey deðeri bulunamadý. " +
-        "Anahtarý User Secrets içine ekleyin.");
+        "Verification:HashKey deÄŸeri bulunamadÄ±. " +
+        "AnahtarÄ± User Secrets iÃ§ine ekleyin.");
 }
 
 byte[] verificationHashKeyBytes;
@@ -104,13 +104,13 @@ try
 catch (FormatException)
 {
     throw new InvalidOperationException(
-        "Verification:HashKey geçerli Base64 biçiminde olmalýdýr.");
+        "Verification:HashKey geÃ§erli Base64 biÃ§iminde olmalÄ±dÄ±r.");
 }
 
 if (verificationHashKeyBytes.Length < 32)
 {
     throw new InvalidOperationException(
-        "Verification:HashKey en az 32 byte olmalýdýr.");
+        "Verification:HashKey en az 32 byte olmalÄ±dÄ±r.");
 }
 
 var jwtSigningKey =
@@ -118,7 +118,7 @@ var jwtSigningKey =
         Encoding.UTF8.GetBytes(jwtKey));
 
 // ---------------------------------------------------------
-// CONTROLLER VE API DAVRANIÞI
+// CONTROLLER VE API DAVRANIÅžI
 // ---------------------------------------------------------
 
 builder.Services.AddControllers();
@@ -146,7 +146,7 @@ builder.Services.Configure<ApiBehaviorOptions>(
                                 .Select(error =>
                                     string.IsNullOrWhiteSpace(
                                         error.ErrorMessage)
-                                        ? "Geçersiz deðer gönderildi."
+                                        ? "GeÃ§ersiz deÄŸer gÃ¶nderildi."
                                         : error.ErrorMessage)
                                 .ToArray());
 
@@ -160,7 +160,7 @@ builder.Services.Configure<ApiBehaviorOptions>(
                                 .ValidationError,
 
                         Message =
-                            "Gönderilen bilgiler doðrulanamadý.",
+                            "GÃ¶nderilen bilgiler doÄŸrulanamadÄ±.",
 
                         Data = new
                         {
@@ -178,7 +178,7 @@ builder.Services.Configure<ApiBehaviorOptions>(
     });
 
 // ---------------------------------------------------------
-// VERÝTABANI
+// VERÄ°TABANI
 // ---------------------------------------------------------
 
 builder.Services.AddDbContext<AppDbContext>(
@@ -189,7 +189,7 @@ builder.Services.AddDbContext<AppDbContext>(
                 connectionString)));
 
 // ---------------------------------------------------------
-// SERVÝSLER VE REPOSITORY KAYITLARI
+// SERVÄ°SLER VE REPOSITORY KAYITLARI
 // ---------------------------------------------------------
 
 builder.Services.AddScoped<
@@ -321,10 +321,6 @@ builder.Services.AddScoped<
     ReviewService>();
 
 builder.Services.AddScoped<
-    IProducerCapacityService,
-    ProducerCapacityService>();
-
-builder.Services.AddScoped<
     IProducerRecommendationService,
     ProducerRecommendationService>();
 
@@ -351,7 +347,7 @@ builder.Services.AddSingleton<
     DevelopmentPhoneVerificationSender>();
 
 // ---------------------------------------------------------
-// GLOBAL HATA YÖNETÝMÝ
+// GLOBAL HATA YÃ–NETÄ°MÄ°
 // ---------------------------------------------------------
 
 builder.Services.AddProblemDetails();
@@ -360,7 +356,7 @@ builder.Services.AddExceptionHandler<
     GlobalExceptionHandler>();
 
 // ---------------------------------------------------------
-// JWT KÝMLÝK DOÐRULAMA
+// JWT KÄ°MLÄ°K DOÄžRULAMA
 // ---------------------------------------------------------
 
 builder.Services
@@ -396,8 +392,8 @@ builder.Services
                         jwtSigningKey,
 
                     /*
-                     * Token süresi dolduðunda varsayýlan
-                     * beþ dakikalýk toleransý kaldýrýr.
+                     * Token sÃ¼resi dolduÄŸunda varsayÄ±lan
+                     * beÅŸ dakikalÄ±k toleransÄ± kaldÄ±rÄ±r.
                      */
                     ClockSkew =
                         TimeSpan.Zero
@@ -407,9 +403,9 @@ builder.Services
                 new JwtBearerEvents
                 {
                     /*
-                     * Token imzasý geçerli olsa bile
-                     * kullanýcýnýn güncel durumu
-                     * veritabanýndan kontrol edilir.
+                     * Token imzasÄ± geÃ§erli olsa bile
+                     * kullanÄ±cÄ±nÄ±n gÃ¼ncel durumu
+                     * veritabanÄ±ndan kontrol edilir.
                      */
                     OnTokenValidated =
                         async context =>
@@ -425,7 +421,7 @@ builder.Services
                                     out var userId))
                             {
                                 context.Fail(
-                                    "Token içindeki kullanýcý bilgisi geçersiz.");
+                                    "Token iÃ§indeki kullanÄ±cÄ± bilgisi geÃ§ersiz.");
 
                                 return;
                             }
@@ -449,7 +445,7 @@ builder.Services
                                 !user.IsActive)
                             {
                                 context.Fail(
-                                    "Kullanýcý bulunamadý veya hesap pasif.");
+                                    "KullanÄ±cÄ± bulunamadÄ± veya hesap pasif.");
 
                                 return;
                             }
@@ -466,7 +462,7 @@ builder.Services
                                         .Ordinal))
                             {
                                 context.Fail(
-                                    "Kullanýcýnýn rolü deðiþti. Yeniden giriþ yapýlmalýdýr.");
+                                    "KullanÄ±cÄ±nÄ±n rolÃ¼ deÄŸiÅŸti. Yeniden giriÅŸ yapÄ±lmalÄ±dÄ±r.");
 
                                 return;
                             }
@@ -484,15 +480,15 @@ builder.Services
                             )
                             {
                                 context.Fail(
-                                    "Oturum sürümü geçersiz. Yeniden giriþ yapýlmalýdýr.");
+                                    "Oturum sÃ¼rÃ¼mÃ¼ geÃ§ersiz. Yeniden giriÅŸ yapÄ±lmalÄ±dÄ±r.");
 
                                 return;
                             }
                         },
 
                     /*
-                     * Giriþ yapýlmamýþ veya token
-                     * geçersiz olduðunda standart 401 cevabý.
+                     * GiriÅŸ yapÄ±lmamÄ±ÅŸ veya token
+                     * geÃ§ersiz olduÄŸunda standart 401 cevabÄ±.
                      */
                     OnChallenge =
                         async context =>
@@ -517,7 +513,7 @@ builder.Services
                                     ApiResponseCodes
                                         .Unauthorized,
 
-                                    "Bu iþlem için giriþ yapmanýz gerekiyor veya oturumunuz geçersiz.");
+                                    "Bu iÅŸlem iÃ§in giriÅŸ yapmanÄ±z gerekiyor veya oturumunuz geÃ§ersiz.");
 
                             await context.Response
                                 .WriteAsJsonAsync(
@@ -525,8 +521,8 @@ builder.Services
                         },
 
                     /*
-                     * Kullanýcý giriþ yapmýþ olsa bile
-                     * rolü yetmiyorsa standart 403 cevabý.
+                     * KullanÄ±cÄ± giriÅŸ yapmÄ±ÅŸ olsa bile
+                     * rolÃ¼ yetmiyorsa standart 403 cevabÄ±.
                      */
                     OnForbidden =
                         async context =>
@@ -549,7 +545,7 @@ builder.Services
                                     ApiResponseCodes
                                         .Forbidden,
 
-                                    "Bu iþlem için gerekli yetkiye sahip deðilsiniz.");
+                                    "Bu iÅŸlem iÃ§in gerekli yetkiye sahip deÄŸilsiniz.");
 
                             await context.Response
                                 .WriteAsJsonAsync(
@@ -601,7 +597,7 @@ builder.Services.AddSwaggerGen(
                     ParameterLocation.Header,
 
                 Description =
-                    "JWT token deðerini giriniz."
+                    "JWT token deÄŸerini giriniz."
             });
 
         options.AddSecurityRequirement(
@@ -641,10 +637,10 @@ builder.Services.AddRateLimiter(
             StatusCodes.Status429TooManyRequests;
 
         /*
-         * Login limiti IP adresine göre uygulanýr.
+         * Login limiti IP adresine gÃ¶re uygulanÄ±r.
          *
-         * Her IP adresi için:
-         * 1 dakika içinde en fazla 10 login isteði.
+         * Her IP adresi iÃ§in:
+         * 1 dakika iÃ§inde en fazla 10 login isteÄŸi.
          */
         options.AddPolicy(
             RateLimitPolicies.Login,
@@ -867,8 +863,8 @@ builder.Services.AddRateLimiter(
                     "application/json; charset=utf-8";
 
                 /*
-                 * Rate limiter bekleme süresi bilgisi
-                 * ürettiyse Retry-After baþlýðýna ekle.
+                 * Rate limiter bekleme sÃ¼resi bilgisi
+                 * Ã¼rettiyse Retry-After baÅŸlÄ±ÄŸÄ±na ekle.
                  */
                 if (
                     context.Lease.TryGetMetadata(
@@ -896,7 +892,7 @@ builder.Services.AddRateLimiter(
                     ApiResponse<object>.Fail(
                         "RATE_LIMIT_EXCEEDED",
 
-                        "Çok fazla istek gönderildi. Lütfen kýsa bir süre sonra tekrar deneyin.");
+                        "Ã‡ok fazla istek gÃ¶nderildi. LÃ¼tfen kÄ±sa bir sÃ¼re sonra tekrar deneyin.");
 
                 await response.WriteAsJsonAsync(
                     apiResponse,
@@ -916,8 +912,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 /*
- * wwwroot/uploads/foods altýndaki yemek fotoðraflarýný
- * /uploads/foods/... URL'leri üzerinden eriþilebilir yapar.
+ * wwwroot/uploads/foods altÄ±ndaki yemek fotoÄŸraflarÄ±nÄ±
+ * /uploads/foods/... URL'leri Ã¼zerinden eriÅŸilebilir yapar.
  */
 app.UseStaticFiles();
 
