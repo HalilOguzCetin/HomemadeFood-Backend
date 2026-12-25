@@ -1,8 +1,10 @@
 using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.Data;
+using HomemadeFood.Api.DTOs.ProducerOrder;
 using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 internal static class OfflineCapacityChecks
 {
@@ -26,6 +28,25 @@ internal static class OfflineCapacityChecks
         Check(db.Model.FindEntityType(typeof(Food))!.FindProperty("DailyCapacity") != null &&
               db.Model.FindEntityType(typeof(Order))!.FindProperty("RequestedDeliveryAtUtc")?.IsNullable == true,
               "Food limit and optional UTC delivery");
+
+        var mapProducerOrder = typeof(ProducerOrderService).GetMethod(
+            "MapToResponse", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var producerOrder = new Order
+        {
+            Customer = new User { FullName = "Test Customer" },
+            RequestedDeliveryAtUtc = new DateTime(2026, 12, 23, 21, 0, 0, DateTimeKind.Unspecified),
+            OrderItems = new List<OrderItem> { new() { FoodName = "Test Food", Quantity = 7, UnitTypeSnapshot = "Tray" } }
+        };
+        ProducerOrderResponse MapProducerOrder() => (ProducerOrderResponse)mapProducerOrder.Invoke(
+            null, new object?[] { producerOrder, false })!;
+        var scheduledProducerOrder = MapProducerOrder();
+        Check(scheduledProducerOrder.RequestedDeliveryAtUtc?.Kind == DateTimeKind.Utc &&
+              scheduledProducerOrder.RequestedDeliveryAtUtc.Value == producerOrder.RequestedDeliveryAtUtc &&
+              scheduledProducerOrder.Items.Single().UnitType == "Tray",
+              "Producer response preserves UTC scheduled delivery and item unit snapshot");
+        producerOrder.RequestedDeliveryAtUtc = null;
+        Check(MapProducerOrder().RequestedDeliveryAtUtc == null,
+              "Unscheduled producer order has no planned delivery time");
 
         var day = new DateOnly(2026, 12, 24);
         var start = new DateTime(2026, 12, 23, 21, 0, 0, DateTimeKind.Utc);

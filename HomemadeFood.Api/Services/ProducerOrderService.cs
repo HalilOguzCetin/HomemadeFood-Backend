@@ -271,6 +271,13 @@ namespace HomemadeFood.Api.Services
                 Status =
                     order.Status,
 
+                RequestedDeliveryAtUtc =
+                    order.RequestedDeliveryAtUtc.HasValue
+                        ? DateTime.SpecifyKind(
+                            order.RequestedDeliveryAtUtc.Value,
+                            DateTimeKind.Utc)
+                        : null,
+
                 CreatedAt =
                     order.CreatedAt,
 
