@@ -44,7 +44,7 @@ internal static class DeviceFixture
                 BoundaryGeoJson = "{\"type\":\"Polygon\",\"coordinates\":[[[28.95,40.98],[29.10,40.98],[29.10,41.08],[28.95,41.08],[28.95,40.98]]]}" };
             var producer = new ProducerProfile { User = producerUser, BusinessName = "Pixel7 Test Mutfağı", Description = "Sadece geçici emülatör testi için mutfak.",
                 Address = "İstanbul Üsküdar Test Sokak No: 1", City = "İstanbul", District = "Üsküdar", Neighborhood = "Test", Street = "Test Sokak", BuildingNo = "1",
-                Latitude = 41.02, Longitude = 29.04, IsApproved = true, VerificationStatus = "Approved", DailyCapacity = 100, RemainingCapacity = 100 };
+                Latitude = 41.02, Longitude = 29.04, IsApproved = true, VerificationStatus = "Approved" };
             var food = new Food { ProducerProfile = producer, Category = new Category { Name = "Pixel7 Test Yemekleri" }, Name = "Pixel7 Test Çorbası",
                 Description = "Geçici test yemeği", Ingredients = "Test malzemeleri", Price = 200, DailyCapacity = 100 };
             db.AddRange(admin, courier, customer, provider, area, food);

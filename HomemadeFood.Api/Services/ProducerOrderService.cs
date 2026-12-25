@@ -12,22 +12,15 @@ namespace HomemadeFood.Api.Services
         private readonly IOrderRepository _orderRepository;
         private readonly IProducerRepository _producerRepository;
 
-        private readonly IProducerCapacityService
-            _producerCapacityService;
-
         private readonly IAppClock _appClock;
 
         public ProducerOrderService(
             IOrderRepository orderRepository,
             IProducerRepository producerRepository,
-            IProducerCapacityService producerCapacityService,
             IAppClock appClock)
         {
             _orderRepository = orderRepository;
             _producerRepository = producerRepository;
-
-            _producerCapacityService =
-                producerCapacityService;
 
             _appClock = appClock;
         }
@@ -68,8 +61,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.Pending,
                 newStatus:
-                    OrderStatuses.Accepted,
-                restoreCapacity: false);
+                    OrderStatuses.Accepted);
         }
 
         public Task<ProducerOrderResponse?>
@@ -83,8 +75,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.Pending,
                 newStatus:
-                    OrderStatuses.Rejected,
-                restoreCapacity: true);
+                    OrderStatuses.Rejected);
         }
 
         public Task<ProducerOrderResponse?>
@@ -98,8 +89,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.Accepted,
                 newStatus:
-                    OrderStatuses.Preparing,
-                restoreCapacity: false);
+                    OrderStatuses.Preparing);
         }
 
         public Task<ProducerOrderResponse?>
@@ -113,8 +103,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.Preparing,
                 newStatus:
-                    OrderStatuses.Ready,
-                restoreCapacity: false);
+                    OrderStatuses.Ready);
         }
 
         public Task<ProducerOrderResponse?>
@@ -128,8 +117,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.Ready,
                 newStatus:
-                    OrderStatuses.OutForDelivery,
-                restoreCapacity: false);
+                    OrderStatuses.OutForDelivery);
         }
 
         public Task<ProducerOrderResponse?>
@@ -143,8 +131,7 @@ namespace HomemadeFood.Api.Services
                 expectedStatus:
                     OrderStatuses.OutForDelivery,
                 newStatus:
-                    OrderStatuses.Delivered,
-                restoreCapacity: false);
+                    OrderStatuses.Delivered);
         }
 
         private async Task<ProducerOrderResponse?>
@@ -152,8 +139,7 @@ namespace HomemadeFood.Api.Services
                 int producerUserId,
                 int orderId,
                 string expectedStatus,
-                string newStatus,
-                bool restoreCapacity)
+                string newStatus)
         {
             var producerProfile =
                 await _producerRepository
@@ -194,25 +180,9 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
-            /*
-             * Sipariş reddediliyorsa, sipariş oluşturulurken
-             * ayrılan günlük kapasite geri verilir.
-             *
-             * Kapasite değişikliği ve sipariş durum değişikliği
-             * aynı SaveChangesAsync içinde kaydedilir.
-             */
-            if (restoreCapacity)
-            {
-                var totalQuantity =
-                    order.OrderItems.Sum(
-                        item => item.Quantity);
-
-                _producerCapacityService
-                    .RestoreForOrder(
-                        order.ProducerProfile,
-                        order.CreatedAt,
-                        totalQuantity);
-            }
+            // Rejected siparis artik kapasite hesabinda
+            // sayilmadigi icin eski uretici kapasitesine geri
+            // yazmak gerekmiyor.
 
             order.Status =
                 newStatus;
@@ -301,6 +271,13 @@ namespace HomemadeFood.Api.Services
                 Status =
                     order.Status,
 
+                RequestedDeliveryAtUtc =
+                    order.RequestedDeliveryAtUtc.HasValue
+                        ? DateTime.SpecifyKind(
+                            order.RequestedDeliveryAtUtc.Value,
+                            DateTimeKind.Utc)
+                        : null,
+
                 CreatedAt =
                     order.CreatedAt,
 
@@ -321,6 +298,11 @@ namespace HomemadeFood.Api.Services
 
                                     FoodName =
                                         item.FoodName,
+
+                                    // Keep the unit captured when the order was placed.
+                                    // Do not read the food's current unit.
+                                    UnitType =
+                                        item.UnitTypeSnapshot,
 
                                     Quantity =
                                         item.Quantity,

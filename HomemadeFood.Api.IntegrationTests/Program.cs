@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using MySqlConnector;
 
+if (args.Contains("--offline")) { OfflineCapacityChecks.Run(); return; }
 if (args.Contains("--device-fixture")) { await DeviceFixture.RunAsync(args); return; }
 
 // Run against a generated, disposable database. Never writes application data or

@@ -1,4 +1,5 @@
-﻿using HomemadeFood.Api.Constants;
+﻿using System.Data;
+using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.Data;
 using HomemadeFood.Api.DTOs.Order;
 using HomemadeFood.Api.Interfaces;
@@ -15,9 +16,6 @@ namespace HomemadeFood.Api.Services
         private readonly ICartRepository _cartRepository;
         private readonly IAddressRepository _addressRepository;
 
-        private readonly IProducerCapacityService
-            _producerCapacityService;
-
         private readonly IAppClock _appClock;
 
         private readonly IProducerAvailabilityService
@@ -29,7 +27,6 @@ namespace HomemadeFood.Api.Services
             IOrderRepository orderRepository,
             ICartRepository cartRepository,
             IAddressRepository addressRepository,
-            IProducerCapacityService producerCapacityService,
             IAppClock appClock,
             IProducerAvailabilityService
                 producerAvailabilityService,
@@ -38,9 +35,6 @@ namespace HomemadeFood.Api.Services
             _orderRepository = orderRepository;
             _cartRepository = cartRepository;
             _addressRepository = addressRepository;
-
-            _producerCapacityService =
-                producerCapacityService;
 
             _appClock = appClock;
 
@@ -73,7 +67,10 @@ namespace HomemadeFood.Api.Services
 
         public async Task<OrderResponse?> CreateOrderAsync(int customerId, CreateOrderRequest request)
         {
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            // Sepet ve yemek kilitleri, sipariş kaydı ve sepetin silinmesi
+            // aynı transaction içinde. Başarısız dönüşte Dispose geri alır.
+            await using var transaction = await _dbContext.Database
+                .BeginTransactionAsync(IsolationLevel.ReadCommitted);
             try
             {
                 var result = await CreateOrderCoreAsync(customerId, request);
@@ -110,6 +107,16 @@ namespace HomemadeFood.Api.Services
                         customerId);
 
             if (address == null)
+            {
+                return null;
+            }
+
+            // Aynı sepet için ikinci ödeme, ilk işlemin sonucunu bekler.
+            var carts = await _dbContext.Carts
+                .FromSqlInterpolated($"SELECT * FROM `Carts` WHERE `UserId` = {customerId} FOR UPDATE")
+                .AsNoTracking()
+                .ToListAsync();
+            if (carts.Count != 1)
             {
                 return null;
             }
@@ -165,6 +172,40 @@ namespace HomemadeFood.Api.Services
 
             if (hasInvalidItem)
             {
+                return null;
+            }
+
+            // Minimum ön süre bütün sepet için değerlendirilir.
+            // Örneğin 60 ve 180 dakikalık iki yemek varsa,
+            // talep edilen teslimat en az 180 dakika sonrası olmalıdır.
+            var minimumLeadTimeMinutes =
+                cart.Items.Max(item =>
+                    item.Food.MinimumOrderLeadTimeMinutes);
+
+            var orderCreatedAtUtc = _appClock.UtcNow;
+            var requestedDeliveryAtUtc = request.RequestedDeliveryAtUtc;
+
+            if (requestedDeliveryAtUtc.HasValue)
+            {
+                // 'Z' ile gönderilmeyen yerel veya belirsiz saatleri
+                // sessizce UTC kabul etmek zaman kaymasına yol açar.
+                if (requestedDeliveryAtUtc.Value.Kind != DateTimeKind.Utc)
+                {
+                    return null;
+                }
+
+                var earliestDeliveryAtUtc = orderCreatedAtUtc
+                    .AddMinutes(Math.Max(0, minimumLeadTimeMinutes));
+
+                if (requestedDeliveryAtUtc.Value <= orderCreatedAtUtc ||
+                    requestedDeliveryAtUtc.Value < earliestDeliveryAtUtc)
+                {
+                    return null;
+                }
+            }
+            else if (minimumLeadTimeMinutes > 0)
+            {
+                // Ön süre isteyen yemek anlık sipariş edilemez.
                 return null;
             }
 
@@ -252,40 +293,55 @@ namespace HomemadeFood.Api.Services
                         2);
             }
 
-            var totalQuantity =
-                cart.Items.Sum(
-                    item => item.Quantity);
+            // Planli sipariste teslimat gunu, anlik sipariste
+            // siparisin olusturuldugu Turkiye takvim gunu esastir.
+            var capacityDate = requestedDeliveryAtUtc.HasValue
+                ? _appClock.GetTurkeyDate(requestedDeliveryAtUtc.Value)
+                : _appClock.GetTurkeyDate(orderCreatedAtUtc);
 
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "Turkey Standard Time" : "Europe/Istanbul");
-            var localDate = TimeZoneInfo.ConvertTimeFromUtc(_appClock.UtcNow, zone).Date;
-            var dayStart = TimeZoneInfo.ConvertTimeToUtc(localDate, zone);
-            var dayEnd = TimeZoneInfo.ConvertTimeToUtc(localDate.AddDays(1), zone);
-            var foodIds = cart.Items.Select(x => x.FoodId).ToArray();
-            var quantities = await _dbContext.OrderItems
-                .Where(x => foodIds.Contains(x.FoodId) && x.Order.CreatedAt >= dayStart && x.Order.CreatedAt < dayEnd &&
-                    ((x.Order.Status != OrderStatuses.Cancelled && x.Order.Status != OrderStatuses.Rejected) ||
-                     _dbContext.Deliveries.Any(d => d.OrderId == x.OrderId && d.PickedUpAt != null)))
-                .GroupBy(x => x.FoodId).Select(g => new { FoodId = g.Key, Quantity = g.Sum(x => x.Quantity) }).ToDictionaryAsync(x => x.FoodId, x => x.Quantity);
-            if (cart.Items.Any(x => x.Food.DailyCapacity <= 0 || quantities.GetValueOrDefault(x.FoodId) + x.Quantity > x.Food.DailyCapacity)) return null;
-
-            var capacityReserved =
-                _producerCapacityService.TryReserve(
-                    producer,
-                    totalQuantity);
-
-            if (!capacityReserved)
+            // Son gun DateOnly.AddDays(1) icin gecerli degildir.
+            if (capacityDate == DateOnly.MaxValue)
             {
                 return null;
             }
 
-            var totalPrice =
-                cart.Items.Sum(
-                    item =>
-                        item.Food.Price *
-                        item.Quantity);
+            var lockedFoods =
+                await FoodCapacityReservation.TryValidateAsync(
+                    _dbContext,
+                    cart.Items,
+                    cart.ProducerProfileId,
+                    capacityDate);
 
-            var now =
-                _appClock.UtcNow;
+            if (lockedFoods == null)
+            {
+                return null;
+            }
+
+            // Producer, sepet yuklendikten sonra minimum on sureyi
+            // artirmis olabilir. Kilitli guncel yemek kaydina gore
+            // sureyi tekrar dogruluyoruz.
+            var currentMinimumLeadTimeMinutes =
+                cart.Items.Max(item =>
+                    lockedFoods[item.FoodId].MinimumOrderLeadTimeMinutes);
+
+            var nowForValidation = _appClock.UtcNow;
+            var insufficientLeadTime = requestedDeliveryAtUtc.HasValue
+                ? requestedDeliveryAtUtc.Value < nowForValidation
+                    .AddMinutes(Math.Max(0, currentMinimumLeadTimeMinutes))
+                : currentMinimumLeadTimeMinutes > 0;
+
+            if (insufficientLeadTime)
+            {
+                return null;
+            }
+
+            // Isim/fiyat snapshotlari kilit altindaki
+            // guncel yemek degerlerinden alinir.
+            var totalPrice =
+                cart.Items.Sum(item =>
+                    lockedFoods[item.FoodId].Price * item.Quantity);
+
+            var now = orderCreatedAtUtc;
 
             var order =
                 new OrderEntity
@@ -321,6 +377,8 @@ namespace HomemadeFood.Api.Services
                         request.CustomerNote?.Trim()
                         ?? string.Empty,
 
+                    RequestedDeliveryAtUtc = requestedDeliveryAtUtc,
+
                     TotalPrice =
                         totalPrice,
 
@@ -339,8 +397,8 @@ namespace HomemadeFood.Api.Services
 
             foreach (var cartItem in cart.Items)
             {
-                var unitPrice =
-                    cartItem.Food.Price;
+                var lockedFood = lockedFoods[cartItem.FoodId];
+                var unitPrice = lockedFood.Price;
 
                 order.OrderItems.Add(
                     new OrderItemEntity
@@ -349,7 +407,7 @@ namespace HomemadeFood.Api.Services
                             cartItem.FoodId,
 
                         FoodName =
-                            cartItem.Food.Name,
+                            lockedFood.Name,
 
                         Quantity =
                             cartItem.Quantity,
@@ -371,17 +429,8 @@ namespace HomemadeFood.Api.Services
 
             _cartRepository.Remove(cart);
 
-            try
-            {
-                await _orderRepository
-                    .SaveChangesAsync();
-
-                return MapToResponse(order);
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return null;
-            }
+            await _orderRepository.SaveChangesAsync();
+            return MapToResponse(order);
         }
 
         public async Task<List<OrderResponse>>
@@ -442,15 +491,9 @@ namespace HomemadeFood.Api.Services
                 return null;
             }
 
-            var totalQuantity =
-                order.OrderItems.Sum(
-                    item => item.Quantity);
-
-            _producerCapacityService
-                .RestoreForOrder(
-                    order.ProducerProfile,
-                    order.CreatedAt,
-                    totalQuantity);
+            // Kapasite ayrica tutulan sayac degil,
+            // aktif siparislerden turetiliyor. Cancelled
+            // statusu sonraki sorgularda kapasiteyi bosaltir.
 
             order.Status =
                 OrderStatuses.Cancelled;
@@ -511,6 +554,16 @@ namespace HomemadeFood.Api.Services
 
                 CustomerNote =
                     order.CustomerNote,
+
+                // MySQL datetime(6) saat dilimi türünü tutmaz.
+                // İçerik UTC olarak saklandığından okurken Kind
+                // bilgisini geri ekleyerek JSON'da Z üretiriz.
+                RequestedDeliveryAtUtc =
+                    order.RequestedDeliveryAtUtc.HasValue
+                        ? DateTime.SpecifyKind(
+                            order.RequestedDeliveryAtUtc.Value,
+                            DateTimeKind.Utc)
+                        : null,
 
                 TotalPrice =
                     order.TotalPrice,

@@ -12,16 +12,6 @@ namespace HomemadeFood.Api.Services
 {
     public class ProducerService : IProducerService
     {
-        /*
-         * GEÇİCİ UYUMLULUK:
-         * ProducerProfile seviyesindeki kapasite kolonları eski Order /
-         * Recommendation akışları Food-level kapasiteye taşınana kadar DB'de
-         * tutuluyor. Yeni başvurularda kullanıcıdan genel kapasite alınmaz.
-         * Bu değer yalnız eski akışların yeni profili 0 kapasite kabul edip
-         * yanlışlıkla bloke etmesini önler; ürün kapasitesi değildir.
-         */
-        private const int LegacyProducerCapacityCompatibilityValue = 1000;
-
         private readonly IProducerRepository _producerRepository;
         private readonly IProducerImageStorageService
             _producerImageStorageService;
@@ -236,16 +226,6 @@ namespace HomemadeFood.Api.Services
 
                             Latitude = latitude,
                             Longitude = longitude,
-
-                            // Legacy kapasite yalnız geçiş uyumluluğu için tutulur.
-                            DailyCapacity =
-                                LegacyProducerCapacityCompatibilityValue,
-
-                            RemainingCapacity =
-                                LegacyProducerCapacityCompatibilityValue,
-
-                            CapacityDate =
-                                _appClock.TurkeyToday,
 
                             Rating = 0,
 

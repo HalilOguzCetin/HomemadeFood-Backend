@@ -230,9 +230,6 @@ namespace HomemadeFood.Api.Data
                 entity.Property(x => x.Rating)
                     .HasPrecision(3, 2);
 
-                entity.Property(x => x.CapacityDate)
-                    .HasColumnType("date");
-
                 entity.Property(x => x.CapacityVersion)
                     .IsConcurrencyToken()
                     .HasDefaultValue(1);
@@ -645,6 +642,12 @@ namespace HomemadeFood.Api.Data
                         x.CustomerNote)
                     .HasMaxLength(500)
                     .IsRequired();
+
+                // Eski/anlık siparişler için nullable; UTC tutulur.
+                // Mevcut siparişlere varsayılan tarih yazılmaz.
+                entity.Property(x => x.RequestedDeliveryAtUtc)
+                    .HasColumnType("datetime(6)")
+                    .IsRequired(false);
 
                 entity.Property(x => x.Status)
                     .HasMaxLength(30)
