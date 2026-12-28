@@ -35,6 +35,8 @@
 
         public DateTime CreatedAt { get; set; }
 
+        public DateTime? RequestedDeliveryAtUtc { get; set; }
+
         public DateTime StatusUpdatedAt { get; set; }
     }
 }
