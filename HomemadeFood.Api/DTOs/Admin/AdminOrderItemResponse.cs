@@ -11,6 +11,8 @@
 
         public int Quantity { get; set; }
 
+        public string UnitTypeSnapshot { get; set; } = string.Empty;
+
         public decimal UnitPrice { get; set; }
 
         public decimal TotalPrice { get; set; }

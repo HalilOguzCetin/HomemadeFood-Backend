@@ -1,5 +1,6 @@
 using HomemadeFood.Api.Constants;
 using HomemadeFood.Api.Data;
+using HomemadeFood.Api.DTOs.Admin;
 using HomemadeFood.Api.DTOs.ProducerOrder;
 using HomemadeFood.Api.Entities;
 using HomemadeFood.Api.Services;
@@ -47,6 +48,25 @@ internal static class OfflineCapacityChecks
         producerOrder.RequestedDeliveryAtUtc = null;
         Check(MapProducerOrder().RequestedDeliveryAtUtc == null,
               "Unscheduled producer order has no planned delivery time");
+
+        var adminOrder = new Order
+        {
+            Customer = new User { FullName = "Test Customer" },
+            ProducerProfile = new ProducerProfile { BusinessName = "Test Kitchen" },
+            RequestedDeliveryAtUtc = new DateTime(2026, 12, 23, 21, 0, 0, DateTimeKind.Unspecified),
+            OrderItems = new List<OrderItem> { new() { FoodName = "Test Food", Quantity = 7, UnitTypeSnapshot = "Tray" } }
+        };
+        var mapAdminList = typeof(AdminService).GetMethod("MapOrderListItem", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var mapAdminDetail = typeof(AdminService).GetMethod("MapOrderDetail", BindingFlags.NonPublic | BindingFlags.Static)!;
+        AdminOrderListItemResponse AdminList() => (AdminOrderListItemResponse)mapAdminList.Invoke(null, new object[] { adminOrder })!;
+        AdminOrderDetailResponse AdminDetail() => (AdminOrderDetailResponse)mapAdminDetail.Invoke(null, new object[] { adminOrder })!;
+        Check(AdminList().RequestedDeliveryAtUtc?.Kind == DateTimeKind.Utc &&
+              AdminDetail().RequestedDeliveryAtUtc?.Kind == DateTimeKind.Utc &&
+              AdminDetail().Items.Single().UnitTypeSnapshot == "Tray",
+              "Admin order responses preserve UTC delivery and item unit snapshot");
+        adminOrder.RequestedDeliveryAtUtc = null;
+        Check(AdminList().RequestedDeliveryAtUtc == null && AdminDetail().RequestedDeliveryAtUtc == null,
+              "Unscheduled admin order has no planned delivery time");
 
         var day = new DateOnly(2026, 12, 24);
         var start = new DateTime(2026, 12, 23, 21, 0, 0, DateTimeKind.Utc);
