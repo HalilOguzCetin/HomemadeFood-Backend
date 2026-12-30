@@ -57,6 +57,21 @@ public sealed class ExternalDeliveryController(AppDbContext db, IWebHostEnvironm
         Ok(ApiResponse<object>.Succeed(new { demoEnabled = DemoEnabled, liveProviderAvailable = false,
             deliveries = (await Query.AsNoTracking().Where(x => x.IsExternal).OrderByDescending(x => x.Id).Skip((page-1)*50).Take(50).ToListAsync(ct)).Select(View) }));
 
+    [Authorize(Roles = "Admin"), HttpGet("admin/{id:long:min(1)}/events")]
+    public async Task<IActionResult> History(long id, CancellationToken ct)
+    {
+        if (!await db.Deliveries.AsNoTracking().AnyAsync(x => x.Id == id && x.IsExternal, ct))
+            return Error(404, "DELIVERY_NOT_FOUND", "Teslimat bulunamadı.");
+        var rows = await db.DeliveryEvents.AsNoTracking().Where(x => x.DeliveryId == id)
+            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Select(x => new { x.Id, x.EventType, x.FromStatus, x.ToStatus, x.CreatedAt })
+            .ToListAsync(ct);
+        return Ok(ApiResponse<object>.Succeed(rows.Select(x => new {
+            x.Id, x.EventType, fromStatus = x.FromStatus?.ToString(),
+            toStatus = x.ToStatus?.ToString(), x.CreatedAt,
+        })));
+    }
+
     [Authorize(Roles = "Admin"), HttpGet("eligible-orders")]
     public async Task<IActionResult> Eligible([FromQuery, Range(1,10000)] int page=1, CancellationToken ct=default) =>
         Ok(ApiResponse<object>.Succeed(await db.Orders.AsNoTracking()
