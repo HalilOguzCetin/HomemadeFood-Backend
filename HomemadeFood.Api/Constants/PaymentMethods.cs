@@ -1,4 +1,4 @@
-﻿namespace HomemadeFood.Api.Constants
+namespace HomemadeFood.Api.Constants
 {
     public static class PaymentMethods
     {
@@ -9,6 +9,6 @@
             "CardOnDelivery";
 
         public const string ValidationPattern =
-            "^(CashOnDelivery|CardOnDelivery)$";
+            "^CashOnDelivery$";
     }
 }

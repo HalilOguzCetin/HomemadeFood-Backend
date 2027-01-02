@@ -1387,6 +1387,118 @@ namespace HomemadeFood.Api.Migrations
                     b.ToTable("ServiceAreas");
                 });
 
+            modelBuilder.Entity("HomemadeFood.Api.Entities.SupportMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("AuthorKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int>("AuthorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUserId", "CreatedAtUtc");
+
+                    b.HasIndex("TicketId", "Id");
+
+                    b.HasIndex("TicketId", "RequestId")
+                        .IsUnique();
+
+                    b.ToTable("SupportMessages");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.SupportTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("Context")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerUserId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("OwnerUserId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerUserId", "UpdatedAtUtc", "Id");
+
+                    b.HasIndex("Status", "UpdatedAtUtc", "Id");
+
+                    b.ToTable("SupportTickets");
+                });
+
             modelBuilder.Entity("HomemadeFood.Api.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1942,6 +2054,43 @@ namespace HomemadeFood.Api.Migrations
                     b.Navigation("ProducerProfile");
                 });
 
+            modelBuilder.Entity("HomemadeFood.Api.Entities.SupportMessage", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.User", "AuthorUser")
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HomemadeFood.Api.Entities.SupportTicket", "Ticket")
+                        .WithMany("Messages")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuthorUser");
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.SupportTicket", b =>
+                {
+                    b.HasOne("HomemadeFood.Api.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HomemadeFood.Api.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("OwnerUser");
+                });
+
             modelBuilder.Entity("HomemadeFood.Api.Entities.VerificationChallenge", b =>
                 {
                     b.HasOne("HomemadeFood.Api.Entities.User", "User")
@@ -2003,6 +2152,11 @@ namespace HomemadeFood.Api.Migrations
             modelBuilder.Entity("HomemadeFood.Api.Entities.RecommendationSearch", b =>
                 {
                     b.Navigation("Candidates");
+                });
+
+            modelBuilder.Entity("HomemadeFood.Api.Entities.SupportTicket", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("HomemadeFood.Api.Entities.User", b =>

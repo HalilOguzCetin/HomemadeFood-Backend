@@ -126,6 +126,7 @@ builder.Services.AddControllers();
 builder.Services.AddScoped<ICourierRepository, CourierRepository>();
 builder.Services.AddScoped<ICourierService, CourierService>();
 builder.Services.AddScoped<IDeliveryOperationsService, DeliveryOperationsService>();
+builder.Services.AddScoped<ISupportService, SupportService>();
 builder.Services.AddScoped<DeliveryProgressService>();
 // Internal courier fleet retired; external provider owns dispatch.
 

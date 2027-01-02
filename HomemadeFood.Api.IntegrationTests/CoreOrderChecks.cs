@@ -69,6 +69,9 @@ internal static class CoreOrderChecks
         object Checkout(int addressId) => new { addressId, paymentMethod = "CashOnDelivery", customerNote = "Test delivery note" };
         async Task Add(User who, int quantity) => await Data(post, "/api/Cart/items", who, new { foodId = food.Id, quantity }, 201);
         await Add(buyer, 2);
+        await send(post, "/api/Order", buyer, new { addressId = firstId, paymentMethod = "CardOnDelivery" }, 400);
+        await send(post, "/api/Order", buyer, new { addressId = firstId, paymentMethod = "Online" }, 400);
+        check(true, "New checkout rejects retired door-card and unconfigured online payments");
         await send(post, "/api/Order", buyer, Checkout(otherId), 400);
         var original = await Data(post, "/api/Order", buyer, Checkout(firstId), 201);
         var originalId = original.GetProperty("orderId").GetInt32();

@@ -13,6 +13,8 @@ namespace HomemadeFood.Api.Data
         }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<SupportMessage> SupportMessages { get; set; }
 
         public DbSet<DeliveryProvider> DeliveryProviders { get; set; }
         public DbSet<ServiceArea> ServiceAreas { get; set; }
@@ -83,6 +85,7 @@ namespace HomemadeFood.Api.Data
             ModelBuilder modelBuilder)
         {
             DeliveryModelConfiguration.Configure(modelBuilder);
+            SupportModelConfiguration.Configure(modelBuilder);
             base.OnModelCreating(modelBuilder);
 
             // -------------------------------------------------

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using HomemadeFood.Api.Constants;
 
 namespace HomemadeFood.Api.DTOs.Order
@@ -15,7 +15,7 @@ namespace HomemadeFood.Api.DTOs.Order
         [RegularExpression(
     PaymentMethods.ValidationPattern,
     ErrorMessage =
-        "Ödeme yöntemi CashOnDelivery veya CardOnDelivery olmalıdır.")]
+        "Şu anda yalnızca kapıda nakit ödeme kullanılabilir. Online ödeme henüz etkin değil.")]
         public string PaymentMethod { get; set; }
     = PaymentMethods.CashOnDelivery;
 

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -143,6 +143,7 @@ try
         await Send(get,"/api/Order",customer,null,401);
         await Mutate(async db => { (await db.Users.FindAsync(customer.Id))!.IsActive=true; });
         Check(true,"Disabled users cannot reuse an existing token");
+        await SupportChecks.RunAsync(Options, Send, Check, admin);
         await CoreOrderChecks.RunAsync(Options, Send, Check, admin, provider.Id, area1.Id);
         await ExternalDeliveryChecks.RunAsync(Options, Send, Check, admin, customer, user1, producerAccount, producer.Id);
         foreach (var route in new[] { "/api/Courier/my-availability", "/api/Admin/couriers", "/api/Admin/deliveries" }) {
