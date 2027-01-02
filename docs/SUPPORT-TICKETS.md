@@ -1,4 +1,4 @@
-# Destek talepleri: backend altyapısı
+﻿# Destek talepleri: backend altyapısı
 
 Müşteri ve üretici talepleri, yanıtlar ve yönetici durum değişiklikleri SupportTickets / SupportMessages tablolarında saklanır. Bu kayıtlar siparişi, teslimatı, tahsilatı veya iadeyi kendiliğinden değiştirmez.
 
@@ -15,3 +15,5 @@ Kullanıcı yalnız kendi talebini görür; aynı siparişin diğer tarafı dahi
 Doğrulama: geçici gerçek MySQL veritabanı ve HTTP API koşusunda 68 kontrol grubu geçti; sahiplik, yönetici yetkisi, tekrar güvenliği, eşzamanlılık, kota, sayfalama ve siparişin değişmemesi bu koşuya dahildir.
 
 **Tamamlanmayı bekleyen:** Android'de talep listesi/oluşturma/mesaj/durum ekranları ve üç rolün navigasyon bağlantıları. İstemci modelleri, Retrofit uçları ve ViewModel başlangıcı hazır; kullanıcı akışı henüz etkin değil. Yeni migration geliştirme veritabanına henüz uygulanmadı; uygulanmadan önce yeni SQL yedeği alınmalıdır. Gerçek destek personeli bildirimi, telefon, dış e-posta/SMS ve para iadesi bağlantısı bulunmuyor.
+
+GitHub'daki C9 değişikliğiyle uyum: Android'de yönetici ekranı veya yeni yöneticiye özel destek API istemcisi eklenmez. Müşteri/üretici talep ekranları henüz eksik; yönetici yanıt/durum arayüzü Web Yönetim Paneli kapsamında tamamlanmalıdır.
