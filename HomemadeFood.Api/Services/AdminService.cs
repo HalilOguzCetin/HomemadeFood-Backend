@@ -543,6 +543,11 @@ namespace HomemadeFood.Api.Services
                 CreatedAt =
                     order.CreatedAt,
 
+                RequestedDeliveryAtUtc =
+                    order.RequestedDeliveryAtUtc.HasValue
+                        ? DateTime.SpecifyKind(order.RequestedDeliveryAtUtc.Value, DateTimeKind.Utc)
+                        : null,
+
                 StatusUpdatedAt =
                     order.StatusUpdatedAt
             };
@@ -612,6 +617,11 @@ namespace HomemadeFood.Api.Services
                 CreatedAt =
                     order.CreatedAt,
 
+                RequestedDeliveryAtUtc =
+                    order.RequestedDeliveryAtUtc.HasValue
+                        ? DateTime.SpecifyKind(order.RequestedDeliveryAtUtc.Value, DateTimeKind.Utc)
+                        : null,
+
                 StatusUpdatedAt =
                     order.StatusUpdatedAt,
 
@@ -641,6 +651,9 @@ namespace HomemadeFood.Api.Services
 
                 Quantity =
                     item.Quantity,
+
+                UnitTypeSnapshot =
+                    item.UnitTypeSnapshot,
 
                 UnitPrice =
                     item.UnitPrice,
